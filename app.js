@@ -1,7 +1,7 @@
 // Interface de Beige & Cie. L'état du jeu vit dans S (voir engine.js) ; tout est redessiné par rendre().
 // Le moteur compte en lots de 10 : ici, on affiche des PC et des pièces (x10) et des prix à l'unité (/10).
 {
-  const J = window.Jeu, D = window.Dessins, $ = (i) => document.getElementById(i);
+  const App = (window.App = { apres: [] }), J = window.Jeu, D = window.Dessins, $ = (i) => document.getElementById(i);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const nb = (n) => Math.round(n).toLocaleString('fr-FR').replace(/\s/g, '\u00a0').replace('-', '−'), eu = (n) => nb(n) + '\u00a0€', sg = (n) => (Math.round(n) > 0 ? '+' : '') + eu(n);
   const typo = (t) => esc(t).replace(/(\d)[\s\u202f](?=\d{3}|€|%|PC)/g, '$1\u00a0');
@@ -13,27 +13,28 @@
   const NOMS = { coin: '#f3a6bd', hyper: '#7fb6e8', ecole: '#8fd0b4', vip: '#ffc531' };
   const IC = { bourse: '<path d="M4 19V5M4 19H20M7 15L11 10L14 13L20 6M15 6H20V11"/>', banque: '<path d="M3 9L12 3L21 9M5 10V18M10 10V18M14 10V18M19 10V18M3 21H21"/>', contrats: '<path d="M6 3H15L19 7V21H6ZM9 11H16M9 15H16"/>', conseil: '<path d="M4 5H20V16H12L7 20V16H4Z"/>', menu: '<path d="M4 7H20M4 12H20M4 17H20"/>' };
   const icone = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-  const ETAPES = ['Équipe', 'Achats', 'Usine', 'Ventes', 'Bilan', 'Presse'];
+  const ETAPES = ['Équipe', 'Achats', 'Usine', 'Ventes', 'Bilan', 'Presse', 'Bourse'];
   const TROPHEES = [
     ['prem', 'Premier carton', 'Vendre un premier PC', (S) => S.stats.pc > 0], ['mille', 'Mille machines', 'Vendre 1 000 PC dans une partie', (S) => S.stats.pc >= 1000],
     ['cadre', 'Tapis vert', 'Réussir 10 négociations', (S) => S.stats.nego >= 10], ['defis', 'Toujours partant', 'Remporter 5 défis', (S) => (S.stats.defis || 0) >= 5],
-    ['main', 'Tournevis d’or', 'Monter 10 PC en un passage à l’atelier', (S) => !!S.produit && S.produit.main >= 10], ['parole', 'Homme ou femme de parole', 'Honorer 5 contrats', (S) => (S.stats.contrats || 0) >= 5],
-    ['loup', 'Loup de la Bourse', 'Gagner 20 000 € en revendant des actions', (S) => S.stats.bourse >= 20000], ['opa', 'Gros poisson', 'Racheter un concurrent', (S) => J.filiales(S) > 0],
+    ['main', 'Œil de lynx', 'Contrôler 12 cartons sans une erreur', (S) => !!S.produit && !!S.produit.main && S.produit.main.bons >= 12 && !S.produit.main.rates], ['parole', 'Homme ou femme de parole', 'Honorer 5 contrats', (S) => (S.stats.contrats || 0) >= 5],
+    ['loup', 'Nez fin', 'Bien réagir à 4 dépêches dans une séance de bourse', (S) => (S.stats.flair || 0) >= 4], ['opa', 'Gros poisson', 'Racheter un concurrent', (S) => J.filiales(S) > 0],
     ['tout', 'Atelier modèle', 'Acheter toutes les améliorations', (S) => J.AMELIS.every((a) => S.ameli[a.id])], ['demi', 'Demi-million', 'Avoir 500 000 € en caisse', (S) => S.cash >= 500000],
     ['roi', 'Empire beige', 'Racheter tous les concurrents', (S) => S.gagne], ['requin', 'Dents longues', 'Bâtir l’empire en mode Requin', (S) => S.gagne && S.niveau === 'requin'],
   ];
 
   let S = null, G = { prefs: { son: true, calme: false, q: 1, niv: 'patron', nom: '' }, tro: {}, rec: 0, jours: {} };
-  let marche = false, minuteur = 0, feuille = null, titre = null, nTitre = 50, cad = 'norm', plan = null, main = null, dernier = '', confirmer = false, sur = null;
-  const lire = (x) => { G = { ...G, ...x.G, prefs: { ...G.prefs, ...x.G.prefs } }; S = J.migrer(x.S || null); };
+  let marche = false, minuteur = 0, feuille = null, cad = 'norm', plan = null, dernier = '', confirmer = false, sur = null;
+  const lire = (x) => { G = { ...G, ...x.G, prefs: { ...G.prefs, ...x.G.prefs } }; S = J.migrer(x.S || null); App.coopS = x.C ? J.migrer(x.C) : App.coopS || null; };
   try { const x = JSON.parse(localStorage.getItem(CLE)); if (x) lire(x); } catch (e) { S = null; /* stockage indisponible ou illisible : on repart à zéro */ }
   let accueil = true;
-  const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify({ G, S })); } catch (e) { /* idem */ } };
+  const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify({ G, S: App.solo !== undefined ? App.solo : S, C: App.solo !== undefined && App.coop ? S : App.coopS || null })); } catch (e) { /* idem */ } };
   const calme = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   // --- Son, vibration, messages
   let ac = null;
-  const NOTES = { achat: [[660, 0], [990, 0.06]], rival: [[210, 0]], oui: [[523, 0], [659, 0.07], [784, 0.14]], non: [[240, 0], [180, 0.08]], clic: [[440, 0]], pose: [[520, 0]], gagne: [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.36]], perdu: [[300, 0], [230, 0.16], [160, 0.32]], page: [[330, 0], [392, 0.08]] };
+  const NOTES = { achat: [[660, 0], [990, 0.06]], rival: [[210, 0]], oui: [[523, 0], [659, 0.07], [784, 0.14]], non: [[240, 0], [180, 0.08]], clic: [[440, 0]], pose: [[520, 0]], gagne: [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.36]], perdu: [[300, 0], [230, 0.16], [160, 0.32]], page: [[330, 0], [392, 0.08]], pouet: [[392, 0], [311, 0.11], [392, 0.22]] };
+  function note(f, vol) { if (!G.prefs.son || !ac || ac.state !== 'running') return; try { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.12); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.13); } catch (e) { /* pas de son */ } }
   function son(k, vib) {
     if (vib && navigator.vibrate) try { navigator.vibrate(vib); } catch (e) { /* refusé */ }
     if (!G.prefs.son) return;
@@ -48,14 +49,18 @@
   // --- Barre du haut
   function haut() {
     if (accueil || !S) return '';
-    const P = S.parts || [0], i = J.PHASES.indexOf(S.phase), N = S.contrats.length + S.propos.length, ordre = [0, ...S.rivaux.map((_, k) => k + 1).sort((a, b) => !!S.rivaux[b - 1].filiale - !!S.rivaux[a - 1].filiale)];
+    const P = S.parts || [0], i = J.PHASES.indexOf(S.phase), ordreE = [6, 0, 1, 2, 3, 4, 5], pos = ordreE.indexOf(i), N = S.contrats.length + S.propos.length, ordre = [0, ...S.rivaux.map((_, k) => k + 1).sort((a, b) => !!S.rivaux[b - 1].filiale - !!S.rivaux[a - 1].filiale)];
     return `<div class="caisse"><div><small>${esc(S.nom)}, ${mois(S.mois)} ${1996 + Math.ceil(S.mois / 12)}</small><span class="n" id="cash">${eu(S.cash)}</span></div><button class="ico" data-a="menu" aria-label="Menu">${icone('menu')}</button></div>
       <div class="marche" role="img" aria-label="Votre groupe tient ${pc(J.partGroupe(S))} du marché et a racheté ${J.filiales(S)} concurrents">${S.parts ? ordre.map((k) => `<i style="width:${P[k] || 0}%;background:${COUL[k]}" class="${k && S.rivaux[k - 1].filiale ? 'fil' : ''}"></i>`).join('') : ''}</div>
       <div class="leg"><span>Votre groupe : ${pc(J.partGroupe(S))} du marché</span><span>Rachats : ${J.filiales(S)}/4</span></div>
       <nav class="nav">${[['bourse', 'Bourse'], ['banque', 'Banque'], ['contrats', 'Contrats'], ['conseil', 'Conseil']].map(([k, n]) => `<button data-a="${k}">${icone(k)}<span>${n}</span>${k === 'contrats' && N ? `<b>${N}</b>` : ''}</button>`).join('')}</nav>
-      <div class="etapes" role="img" aria-label="Étape ${i + 1} sur 6 : ${ETAPES[i]}">${ETAPES.map((n, k) => `<span class="${k < i ? 'ok' : k === i ? 'on' : ''}">${k === i ? n : ''}</span>`).join('')}</div>`;
+      <div class="etapes" role="img" aria-label="Étape : ${ETAPES[i]}">${ordreE.map((e, k) => `<span class="${k < pos ? 'ok' : k === pos ? 'on' : ''}">${k === pos ? ETAPES[e] : ''}</span>`).join('')}</div>`;
   }
   const defi = () => { const d = S.defi, ok = d.fait >= d.but, u = d.id === 'affaire' || d.id === 'marge' || d.id === 'volume' ? 10 : 1; return `<div class="carte lig"><div class="g"><small>Défi du mois, prime ${eu(d.prime)}</small><h3>${typo(d.t)}</h3></div><b class="${ok ? 'bien' : ''}" style="font-size:19px">${ok ? 'Réussi' : d.id === 'vide' ? '' : `${d.fait * u}/${d.but * u}`}</b></div>`; };
+  function goulot() { // les trois capacités côte à côte : l'embauche se voit immédiatement
+    const cap = J.capacite(S), off = Math.round(J.volume(S) * 3.4) + S.contrats.reduce((s, c) => s + Math.ceil((c.n - c.fait) / Math.max(1, c.fin - S.mois + 1)), 0), enc = S.staff.a * 8, L = [['Assembler', cap, 'var(--r0)', 'ouvriers'], ['Vendre', off, 'var(--moi)', 'commerciaux'], ['Encaisser', enc, 'var(--r2)', 'comptables']], mx = Math.max(cap, off, enc), mi = Math.min(cap, off, enc), f = L.find((l) => l[1] === mi);
+    return `<div class="fdr"><h3>Votre équipe peut, ce mois-ci</h3><div class="parts">${L.map(([t, n, c]) => `<div class="pm" style="--c:${c}"><span>${t}</span><div><i style="width:${(n / mx) * 100}%;animation:none;transition:width .3s"></i></div><span class="n">${PCs(n)}</span></div>`).join('')}</div><small>${mx - mi <= 2 ? 'Bel équilibre.' : `Le frein, ce sont vos ${f[3]} : tout le reste attend.`} Vos commerciaux ramènent <b>${pl(J.nbOffres(S), 'offre')}</b>.</small></div>`;
+  }
   const delai = (c) => { const n = c.fin - S.mois; return n <= 0 ? 'avant la fin du mois' : `avant fin ${mois(c.fin)}, soit ${n + 1} mois`; };
   function carteContrat(c, i, etat) { // etat : 'neuf' (à signer), 'cours' (suivi), 'livrer' (aux ventes)
     const M = J.modele(c.m), k = J.livrable(S, c), bas = c.q && S.q < c.q && J.totalPC(S);
@@ -88,9 +93,9 @@
         <div class="pile">${J.JOBS.map((j) => { const n = S.staff[j.id], par = (j.id === 'o' ? J.parOuvrier(S) : j.par) * (j.id === 'c' ? 1 : 10), neuf = S.recrues && S.recrues[j.id] > 0;
           return `<div class="carte lig job"><div class="por">${D.equipe(j.id, 0)}</div><div class="g"><h3>${j.nom}</h3><small>${j.effet[0]} ${par} ${j.id === 'c' ? 'offres' : 'PC'}<br>${eu(j.salaire)} par mois</small></div><div class="pas"><button data-a="moins" data-v="${j.id}" id="m-${j.id}" aria-label="Retirer un ${j.un}${neuf ? '' : `, indemnité ${eu(j.salaire)}`}" ${n <= 1 ? 'disabled' : ''}>−</button><b>${n}</b><button class="plus" data-a="plus" data-v="${j.id}" id="p-${j.id}" aria-label="Embaucher un ${j.un}" ${S.cash < J.EMBAUCHE || n >= J.MAXSTAFF ? 'disabled' : ''}>+</button></div></div>`; }).join('')}</div>
         <small>Embauche : ${eu(J.EMBAUCHE)}. Départ : un mois de salaire, gratuit pour une recrue du mois. Restez appuyé pour aller plus vite.</small>
-        <h2>Ce que vont demander les clients</h2><div class="parts">${J.dispo(S).map((m) => `<div class="pm mod"><span class="mini">${D.PCS[m.id]}</span><div style="background:none"><b>${m.nom}</b><em><i style="width:${(d[m.id] / mx) * 100}%"></i></em></div><span class="n">${PCs(d[m.id])}</span></div>`).join('')}</div>${S.mois < 3 ? '<small>Le PC Gamer arrive en mars.</small>' : ''}
+        ${goulot()}<h2>Ce que vont demander les clients</h2><div class="parts">${J.dispo(S).map((m) => `<div class="pm mod"><span class="mini">${D.PCS[m.id]}</span><div style="background:none"><b>${m.nom}</b><em><i style="width:${(d[m.id] / mx) * 100}%"></i></em></div><span class="n">${PCs(d[m.id])}</span></div>`).join('')}</div>${S.mois < 3 ? '<small>Le PC Gamer arrive en mars.</small>' : ''}
         <div class="fdr"><h3>L’usine peut assembler ${PCs(cap)}</h3><div class="barre"><i style="width:${(Math.min(manque, S.cash) / tot) * 100}%;background:${manque > S.cash ? 'var(--mal)' : 'var(--moi)'}"></i><i style="width:${(solde / tot) * 100}%;background:var(--bien)"></i></div>
-        <div class="legende"><span style="--c:${manque > S.cash ? 'var(--mal)' : 'var(--moi)'}">Pièces à acheter, environ ${eu(manque)}</span><span style="--c:var(--bien)">Reste ${eu(solde)}</span></div><small>${manque > S.cash ? 'Vous n’avez pas assez pour remplir l’usine. Réduisez l’équipe ou empruntez.' : `Les ${eu(J.charges(S))} de salaires et de loyer tombent après les ventes.`}</small></div>
+        <div class="legende"><span style="--c:${manque > S.cash ? 'var(--mal)' : 'var(--moi)'}">Pièces, environ ${eu(manque)}</span><span style="--c:var(--bien)">Reste ${eu(solde)}</span></div><small>${manque > S.cash ? 'Vous n’avez pas assez pour remplir l’usine. Réduisez l’équipe ou empruntez.' : `Les ${eu(J.charges(S))} de salaires et de loyer tombent après les ventes.`}</small></div>
         ${defi()}
         <h2>Améliorer l’atelier</h2><div class="pile">${J.AMELIS.map((a) => { const ok = S.ameli[a.id], bl = a.apres && !S.ameli[a.apres]; return `<button class="carte ameli ${ok ? 'pris' : ''}" data-a="ameli" data-v="${a.id}" id="a-${a.id}" ${ok || bl || S.cash < a.cout ? 'disabled' : ''} ${ok ? 'style="opacity:1"' : ''}><span><h3>${a.nom}</h3><small>${bl ? `Demande d’abord : ${J.AMELIS.find((x) => x.id === a.apres).nom.toLowerCase()}` : a.txt}</small></span><span class="px">${ok ? 'Installé' : eu(a.cout)}</span></button>`; }).join('')}</div></div>`,
         `<button class="btn" data-a="achats">Aller aux enchères</button>`];
@@ -115,11 +120,11 @@
     },
     production() {
       const P = S.produit;
-      if (main) return [`<section class="scene atelier" id="atelier"></section><div class="pan" id="bacs"></div>`, ''];
+      if (App.tapis.actif()) return App.tapis.vue();
       if (P) return [`<section class="scene">${D.USINE}<div class="tapis on">${J.MODELES.flatMap((m) => Array(Math.min(4, P.plan[m.id])).fill(m.id)).slice(0, 6).map((id, i) => `<div class="colis" style="animation-delay:${i * 0.55}s">${D.PCS[id]}</div>`).join('')}</div></section><div class="pan"><h2>${P.n ? `${PCs(P.n)} sortent de l’usine` : 'Aucun PC assemblé ce mois-ci'}</h2>
         ${P.n ? `<div class="kpi"><div class="carte"><small>Pièces, par PC</small><span class="n">${eu(P.cout / P.n / 10)}</span></div><div class="carte"><small>Qualité, donc prix</small><span class="n ${S.q >= 1 ? 'bien' : 'mal'}">${nb(S.q * 100)} %</span></div></div>
-        ${P.main === null ? `<div class="carte pile"><div class="lig"><div class="g"><h3>Mettre la main à la pâte ?</h3><small>25 secondes à l’établi. Chaque PC que vous montez améliore toute la série : +1 % sur les prix, jusqu’à +12 %.</small></div><div class="mini" style="width:84px">${D.etabli(J.modele('famille'))}</div></div><button class="btn b2" data-a="atelier">Aller à l’établi</button></div>` : P.main ? `<p class="bien"><b>${pl(P.main, 'PC')} montés de vos mains : la série se vendra ${Math.min(12, P.main)} % plus cher.</b></p>`.replace('PCs', 'PC') : ''}` : '<p>Pas assez de pièces. Vous pouvez encore vendre votre stock.</p>'}${defi()}</div>`,
-        `<button class="btn" data-a="ventes">${J.totalPC(S) ? `Vendre ${PCs(J.totalPC(S))}` : 'Aller aux ventes'}</button>`];
+        ${App.tapis.carte(P)}` : '<p>Pas assez de pièces. Vous pouvez encore vendre votre stock.</p>'}${defi()}</div>`,
+        P.n && P.main === null ? `<button class="btn" data-a="tapis">Contrôler les cartons</button><button class="btn lien" data-a="contremaitre">Laisser faire le contremaître</button>` : `<button class="btn" data-a="ventes">${J.totalPC(S) ? `Vendre ${PCs(J.totalPC(S))}` : 'Aller aux ventes'}</button>`];
       const c = J.CADENCES.find((x) => x.id === cad), cap = J.capacite(S, c); if (!plan) plan = J.planAuto(S, c);
       const n = J.taille(plan), dep = J.depannage(S, plan), d = J.demande(S), cher = dep.cout > S.cash;
       return [`<section class="scene">${D.USINE}</section><div class="pan"><h2>Que fabriquer ce mois-ci ?</h2>
@@ -134,7 +139,7 @@
       if (!S.offres) {
         return [`<section class="scene salon" style="padding-bottom:40px"><div class="vitrine">${J.dispo(S).map((m) => `<div class="${S.pcs[m.id] ? '' : 'vide'}">${D.PCS[m.id]}<b>${nb(S.pcs[m.id] * 10)}</b>${m.nom}</div>`).join('')}</div></section><div class="pan">${S.evts.map((e) => `<p class="${e.ok ? 'bien' : 'mal'}"><b>${e.t} : ${sg(e.n)}</b></p>`).join('')}
           ${S.contrats.length ? `<h2>D’abord, vos contrats</h2>${S.contrats.map((c, i) => carteContrat(c, i, 'livrer')).join('')}` : ''}
-          <h2>${tot ? `${PCs(tot)} en vitrine` : 'La vitrine est vide'}</h2><p>Vos commerciaux ont décroché <b>${pl(J.nbOffres(S), 'offre')}</b>.${J.volume(S) > 10 ? ' Vous êtes connu : les commandes sont plus grosses.' : ''}${S.image > 0 ? ` Votre bonne image tient encore ${S.image} mois : prix +8 %.` : ''}${J.saturation(S) > 0.02 ? ` Vous dominez le marché, qui sature : prix −${pc(J.saturation(S) * 100)}.` : ''}</p>
+          <h2>${tot ? `${PCs(tot)} en vitrine` : 'La vitrine est vide'}</h2><p>Vos ${pl(S.staff.c, 'commercial').replace('commercials', 'commerciaux')} ont décroché <b>${pl(J.nbOffres(S) + (S.express || 0), 'offre')}</b>${S.express ? `, dont ${pl(S.express, 'client')} express grâce à l’usine` : ''}.${S.image > 0 ? ` Votre bonne image tient encore ${S.image} mois : prix +8 %.` : ''}${J.saturation(S) > 0.02 ? ` Vous dominez le marché, qui sature : prix −${pc(J.saturation(S) * 100)}.` : ''}</p>
           <h3>Un coup de pub ?</h3><div class="pile pubs">${J.PUBS.map((p) => `<button class="carte" data-a="pub" data-v="${p.id}" id="u-${p.id}" ${S.pub || S.cash < p.cout ? 'disabled' : ''} ${S.pub === p.id ? 'style="opacity:1;box-shadow:0 0 0 3px var(--vif)"' : ''}><h3>${p.nom}</h3><b class="n">${S.pub === p.id ? 'Lancée' : eu(p.cout)}</b><small>${p.txt}</small></button>`).join('')}</div>${defi()}</div>`, `<button class="btn" data-a="recevoir">Recevoir les clients</button>`];
       }
       let o = J.offre(S); while (o && !S.pcs[o.m]) { o.etat = 'vide'; J.repondre(S, false); o = J.offre(S); } // rupture de stock : l'offre est perdue, on le dira au bilan
@@ -148,7 +153,7 @@
           <div class="detail"><span style="--c:var(--r0)">Pièces<b>${eu(R.pieces)}</b></span><span style="--c:#8b93a8">Salaires, loyer<b>${eu(R.frais)}</b></span><span style="--c:${R.gain > 0 ? '#2bb074' : 'var(--mal)'}">${R.gain >= 0 ? 'Gain' : 'Perte'}<b class="${R.gain >= 0 ? 'bien' : 'mal'}">${eu(Math.abs(R.gain))}</b></span></div>
           <p class="${avis[1]}"><b>${avis[0]}</b></p><small>Cours du PC ${M.nom} : ${eu(R.cours)}. Total ${eu(n * o.pu)}${n < o.n ? `, pour vos ${nb(n * 10)} derniers` : ''}.</small></div></article></div>
           <p class="enstock">En stock : ${J.dispo(S).map((m) => `${nb(S.pcs[m.id] * 10)} ${m.nom}`).join(', ')}</p></section>`,
-          `<div class="trio"><button class="b3 non" data-a="non" id="b-non">Refuser</button><button class="b3 neg" data-a="nego" id="b-neg" ${o.nego ? 'disabled' : ''}>Négocier<small>${o.nego === 2 ? 'impossible' : o.nego ? 'réussi' : `+8 %, ${pc(J.chanceNego(S) * 100)} de chance`}</small></button><button class="b3 oui" data-a="oui" id="b-oui">Vendre</button></div>`];
+          `<div class="trio"><button class="b3 non" data-a="non" id="b-non">Refuser</button><button class="b3 neg" data-a="nego" id="b-neg" ${o.nego ? 'disabled' : ''}>Négocier<small>${o.nego === 2 ? 'impossible' : o.nego ? 'réussi' : `+8 %, ${pc(J.chanceNego(S) * 100)} de chance`}</small></button><button class="b3 oui" data-a="oui" id="b-oui">Vendre</button></div>${N - S.iOffre > 2 ? `<button class="btn lien" data-a="deleguer">Confier les ${N - S.iOffre} offres à l’équipe</button>` : ''}`];
       }
       const v = J.prevision(S), l = (t, n) => (n ? `<span>${t}</span><span class="n ${n < 0 ? '' : 'bien'}">${sg(n)}</span>` : ''), rate = {}, moy = S.vendus ? (S.ca - S.coutVendus) / S.vendus / 10 - S.frais / 10 : 0; S.offres.forEach((x) => { if (x.etat === 'vide') rate[x.m] = (rate[x.m] || 0) + x.n; });
       return [`<section class="scene res">${pts}<small style="color:#fff">Vendu ce mois-ci</small><div class="prix">${eu(S.ca)}</div><p><b>${PCs(S.vendus)}</b>${S.vendus ? `, avec ${moy >= 0 ? 'un gain' : 'une perte'} moyen${moy >= 0 ? '' : 'ne'} de <b>${eu(Math.abs(moy))} par PC</b>` : ''}</p></section>
@@ -187,38 +192,12 @@
     },
   };
 
-  // --- Bourse
-  const eu1 = (n) => (n < 100 ? n.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + '\u00a0€' : eu(n));
-  const logo = (t) => { const i = J.irival(t.id); return `<div class="logo2" style="background:${i >= 0 ? COUL[i + 1] : NOMS[t.id] || 'var(--creux)'}">${D.GENS[t.id] || D.PIECES[t.id]}</div>`; };
-  const varie = (id) => { const h = S.cours[id], d = (h[h.length - 1] / h[h.length - 2] - 1) * 100; return `<small class="${d >= 0 ? 'bien' : 'mal'}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(0)}\u00a0% ce mois</small>`; };
-  const meteo = (id) => { const t = J.tendance(S, id); return t > 0.035 ? ['L’actualité le pousse à la hausse', 'bien'] : t < -0.035 ? ['L’actualité le pousse à la baisse', 'mal'] : ['Rien de spécial dans l’actualité', '']; };
-  function courbe(id, w, h, detail) {
-    const c = S.cours[id], mi = Math.min(...c), mx = Math.max(...c), y = (x) => h - 6 - ((x - mi) / (mx - mi || 1)) * (h - 12), P = c.map((x, i) => `${(4 + (i * (w - 8)) / (c.length - 1)).toFixed(1)},${y(x).toFixed(1)}`), k = c[c.length - 1] >= c[0] ? 'bien' : 'mal';
-    return `<svg viewBox="0 0 ${w} ${h}" ${detail ? 'class="grande"' : ''} aria-hidden="true">${detail ? `<path d="M${P[0]}L${P.join('L')}L${w - 4},${h}L4,${h}Z" fill="var(--${k})" opacity=".14"/>` : ''}<polyline points="${P.join(' ')}" fill="none" stroke="var(--${k})" stroke-width="${detail ? 4 : 3}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${P[P.length - 1].split(',')[0]}" cy="${P[P.length - 1].split(',')[1]}" r="${detail ? 5 : 3.5}" fill="var(--${k})"/></svg>`;
-  }
-  function detention(i) { const n = S.titres['r' + i] || 0, p = n / 10; return `<div class="barre seuil"><i style="width:${p}%;background:${COUL[i + 1]}"></i><em></em></div>`; }
+  // --- Bourse : voir criee.js
 
   // --- Feuilles du bas
   const F = {
-    bourse() {
-      const ouv = J.ouverte(S);
-      if (titre) {
-        const t = J.TITRES.find((x) => x.id === titre), i = J.irival(titre), r = S.rivaux[i], q = S.titres[titre] || 0, c = J.cours(S, titre), fil = J.estFiliale(S, titre), mxA = J.maxAchat(S, titre), nA = nTitre === 0 ? mxA : Math.min(nTitre, mxA), nV = nTitre === 0 ? q : Math.min(nTitre, q), me = meteo(titre), gain = q * c - (S.achatTitres[titre] || 0), h = S.cours[titre], opa = i >= 0 && J.prixOPA(S, i);
-        return [t.nom, `<button class="retour" data-a="titre" data-v="">‹ Toutes les entreprises</button><div class="lig">${logo(t)}<div class="g"><h3>${t.quoi}</h3><small>${t.pourquoi}</small></div></div>
-          <div class="carte"><div class="lig"><div class="g"><small>Une action vaut</small><b class="n" style="display:block;font-size:30px;line-height:1.1">${eu1(c)}</b></div>${varie(titre)}</div>${courbe(titre, 320, 110, true)}<div class="bornes" style="color:var(--doux)"><span>Il y a ${h.length - 1} mois : ${eu1(h[0])}</span><span>Aujourd’hui</span></div></div>
-          <p class="${me[1]}"><b>${me[0]}.</b></p>
-          ${fil ? `<p><b>${t.nom} est à vous.</b> Vous touchez ${J.DIVIDENDE * 100} % de ses ventes chaque mois. Apport : ${J.APPORTS[i].toLowerCase()}.</p>` : `
-          ${i >= 0 ? `<div class="carte pile"><h3>Racheter ${t.nom}</h3>${detention(i)}<p>Vous possédez <b>${pc(q / 10)}</b> de l’entreprise. ${q / J.CAPITAL >= J.SEUIL ? 'Le seuil de 25 % est franchi.' : `Achetez encore <b>${nb(J.CAPITAL * J.SEUIL - q)} actions</b> pour atteindre 25 % et pouvoir lancer le rachat.`}</p><small>Vous y gagnez : ${J.APPORTS[i].toLowerCase()}, plus ${J.DIVIDENDE * 100} % de ses ventes chaque mois. Attention : chaque rachat fait monter la valeur des autres concurrents.</small><button class="btn ${J.peutOPA(S, i) && S.cash >= opa ? '' : 'b2'}" data-a="opa" data-v="${i}" ${ouv && J.peutOPA(S, i) && S.cash >= opa ? '' : 'disabled'}>${sur === 'opa' + i ? `Confirmer : ${eu(opa)}` : `Racheter le reste, ${eu(opa)}`}</button></div>` : ''}
-          <div class="kpi"><div class="carte"><small>Vos actions</small><span class="n">${nb(q)}</span><small>${q ? `payées ${eu1(S.achatTitres[titre] / q)} en moyenne` : 'aucune pour l’instant'}</small></div><div class="carte"><small>${gain >= 0 ? 'Gain' : 'Perte'} si vous vendez</small><span class="n ${q ? (gain >= 0 ? 'bien' : 'mal') : ''}">${q ? sg(gain) : eu(0)}</span><small>valeur ${eu(q * c)}</small></div></div>
-          <div class="seg" role="group" aria-label="Nombre d’actions">${[[10, '10'], [50, '50'], [100, '100'], [0, 'Max']].map(([v, n]) => `<button data-a="ntitre" data-v="${v}" aria-pressed="${nTitre === v}">${n}</button>`).join('')}</div>
-          <div class="duo"><button class="btn b2" data-a="vendre" ${ouv && nV ? '' : 'disabled'}>Vendre ${nV ? `${nb(nV)}<br>${eu(J.devis(S, titre, -nV))}` : ''}</button><button class="btn" data-a="investir" ${ouv && nA ? '' : 'disabled'}>Acheter ${nA ? `${nb(nA)}<br>${eu(J.devis(S, titre, nA))}` : ''}</button></div><small>Frais de 1 %. Acheter beaucoup fait monter le cours, vendre le fait baisser. Maximum ${J.PLAFOND * 100} % d’une entreprise, hors rachat.${ouv ? '' : ' La Bourse rouvre au début du mois.'}</small>`}`];
-      }
-      const P = J.portefeuille(S), inv = J.cotes(S).reduce((s, t) => s + (S.titres[t.id] ? S.achatTitres[t.id] : 0), 0), L = J.cotes(S), ligne = (t) => { const i = J.irival(t.id), q = S.titres[t.id] || 0, me = meteo(t.id), fil = J.estFiliale(S, t.id); return `<button class="carte action" data-a="titre" data-v="${t.id}"><span class="lig">${logo(t)}<span class="g"><h3>${t.nom}</h3><small>${fil ? 'Votre filiale' : t.quoi}</small></span>${courbe(t.id, 70, 34)}<span class="cote"><b class="n">${eu1(J.cours(S, t.id))}</b>${varie(t.id)}</span></span>${i >= 0 && !fil ? `${detention(i)}<small>${q / J.CAPITAL >= J.SEUIL ? `Vous avez ${pc(q / 10)} : rachat possible pour ${eu(J.prixOPA(S, i))}` : `Vous avez ${pc(q / 10)}, il faut 25 % pour racheter`}</small>` : q ? `<small>Vos ${nb(q)} actions : ${eu(q * J.cours(S, t.id))}, soit <b class="${q * J.cours(S, t.id) >= S.achatTitres[t.id] ? 'bien' : 'mal'}">${sg(q * J.cours(S, t.id) - S.achatTitres[t.id])}</b></small>` : me[1] ? `<small class="${me[1]}">${me[0]}</small>` : ''}</button>`; };
-      return ['La Bourse', `<div class="kpi"><div class="carte"><small>Vos actions valent</small><span class="n">${eu(P)}</span></div><div class="carte"><small>${P >= inv ? 'Gain' : 'Perte'} à ce jour</small><span class="n ${P ? (P >= inv ? 'bien' : 'mal') : ''}">${sg(P - inv)}</span></div></div><p>Achetez une part d’une entreprise, revendez-la plus cher. Les cours changent à chaque fin de mois. Touchez une ligne pour agir.</p>
-        <h2>Vos concurrents</h2><small>À partir de 25 % des actions, vous pouvez racheter l’entreprise entière.</small>${L.slice(0, S.rivaux.length).map(ligne).join('')}
-        <h2>Vos fournisseurs</h2><small>Ils profitent des hausses de prix des pièces.</small>${L.filter((t) => J.part(t.id)).map(ligne).join('')}
-        <h2>Vos clients</h2><small>Ils profitent des mois où l’on achète beaucoup de PC.</small>${L.filter((t) => J.irival(t.id) < 0 && !J.part(t.id)).map(ligne).join('')}`];
-    },
+    bourse() { return App.criee.feuille(); },
+    deleguer() { return feuilleDeleguer(); },
     banque() {
       const ouv = J.ouverte(S);
       return ['La banque', `<p>En caisse : <b class="n">${eu(S.cash)}</b>${ouv ? '' : '. Les guichets rouvrent au début du mois.'}</p><div class="kpi"><div class="carte"><small>Emprunté</small><span class="n">${eu(S.pret)}</span></div><div class="carte"><small>Intérêts par mois</small><span class="n">${eu(S.pret * J.TAUX)}</span></div></div><div class="duo">${[10000, 30000].map((n) => `<button class="btn" data-a="emprunter" data-v="${n}" ${!ouv || S.pret + n > J.MAX_PRET ? 'disabled' : ''}>+ ${eu(n)}</button>`).join('')}</div><div class="duo"><button class="btn b2" data-a="rembourser" data-v="10000" ${!ouv || !S.pret || S.cash < Math.min(S.pret, 10000) ? 'disabled' : ''}>Rendre ${eu(Math.min(S.pret || 10000, 10000))}</button><button class="btn b2" data-a="rembourser" data-v="999999" ${!ouv || !S.pret || S.cash < S.pret ? 'disabled' : ''}>Tout rendre</button></div><small>Plafond ${eu(J.MAX_PRET)}, à ${J.TAUX * 100} % par mois.</small>
@@ -240,28 +219,34 @@
         <h2>Trophées</h2>${TROPHEES.map(([id, n, x]) => `<div class="lig tro ${G.tro[id] ? 'ok' : ''}"><span class="med">${G.tro[id] ? '★' : '?'}</span><div class="g"><h3>${n}</h3><small>${typo(x)}</small></div></div>`).join('')}`];
     },
     aide() {
-      return ['Comment jouer', `<p><b>But du jeu :</b> racheter tous vos concurrents, dont l’américain Titan qui arrivera dans l’année. Pour racheter une entreprise, achetez d’abord 25 % de ses actions en Bourse. Sous ${eu(J.DECOUVERT)}, c’est la faillite.</p>
-        ${[['Équipe', 'Les ouvriers assemblent, les commerciaux trouvent des clients, les comptables encaissent. Gardez les trois en équilibre.'], ['Achats', 'Le prix baisse à chaque seconde, jusqu’au prix plancher. Achetez au bon moment, avant les concurrents. S’il reste des pièces au plancher, elles sont pour vous.'], ['Usine', 'Choisissez les modèles selon la demande : Bureau sans carte graphique, Famille avec une, Gamer avec deux. Puis montez quelques PC vous-même pour améliorer toute la série.'], ['Ventes', 'Chaque offre montre ce que vous gagnez par PC. Glissez à droite pour vendre, à gauche pour refuser, ou tentez de négocier.'], ['Contrats', 'De grosses commandes sur plusieurs mois, avec une prime et une pénalité.'], ['Bourse et presse', 'Le journal annonce ce qui va changer. Il aide aussi à deviner quelles actions vont monter.']].map(([t, x]) => `<div><h3>${t}</h3><p>${x}</p></div>`).join('')}<small>Hommage à Cartel’s Euros, le jeu de gestion de Créatiel. Entreprises et marques inventées.</small>`];
+      return ['Comment jouer', `<p><b>But du jeu :</b> racheter tous vos concurrents, dont l’américain Titan qui arrivera dans l’année. Pour racheter une entreprise, achetez d’abord 25 % de ses parts à la Bourse. Sous ${eu(J.DECOUVERT)}, c’est la faillite.</p>
+        ${[['Équipe', 'Les ouvriers assemblent, les commerciaux trouvent des clients, les comptables encaissent. Gardez les trois en équilibre.'], ['Achats', 'Le prix baisse à chaque seconde, jusqu’au prix plancher. Achetez au bon moment, avant les concurrents. S’il reste des pièces au plancher, elles sont pour vous.'], ['Usine', 'Choisissez les modèles selon la demande : Bureau sans carte graphique, Famille avec une, Gamer avec deux. Puis contrôlez les cartons : un sans-faute rapporte des PC en plus, de meilleurs prix et des clients express.'], ['Ventes', 'Vous pouvez confier la fin de la pile à vos commerciaux. Chaque offre montre ce que vous gagnez par PC. Glissez à droite pour vendre, à gauche pour refuser, ou tentez de négocier.'], ['Contrats', 'De grosses commandes sur plusieurs mois, avec une prime et une pénalité.'], ['La Criée', 'Chaque mois, une séance de bourse en direct. Une dépêche tombe, et le prix réagit quelques secondes plus tard : achetez avant une hausse, vendez avant une baisse. À 25 %, vous pouvez racheter l’entreprise.']].map(([t, x]) => `<div><h3>${t}</h3><p>${x}</p></div>`).join('')}<small>Hommage à Cartel’s Euros, le jeu de gestion de Créatiel. Entreprises et marques inventées.</small>`];
     },
   };
-  function ouvrir(f) { if (marche) arreter(); feuille = f; titre = null; sur = null; dessinerFeuille(); const d = $('feuille'); if (!d.open) d.showModal(); if (!accueil) rendre(); }
+  let marge = 0.05;
+  function feuilleDeleguer() {
+    const o = S.offres.length - S.iOffre, v = J.trier(S, marge), n = v.reduce((s, x) => s + x.n, 0), g = v.reduce((s, x) => s + x.gain, 0);
+    return ['Confier à l’équipe', `<p>Vos commerciaux étudient les <b>${pl(o, 'offre')}</b> restantes et gardent les meilleures. Ils ne négocient pas.</p><h3>Marge minimale par PC</h3><div class="seg" role="group" aria-label="Marge minimale">${[[-1, 'Tout vendre'], [0.05, '5 %'], [0.15, '15 %'], [0.25, '25 %']].map(([x, t]) => `<button data-a="marge" data-v="${x}" aria-pressed="${marge === x}">${t}</button>`).join('')}</div>
+      <div class="kpi"><div class="carte"><small>Ils vendraient</small><span class="n">${PCs(n)}</span><small>sur ${nb(J.totalPC(S) * 10)} en stock</small></div><div class="carte"><small>Gain estimé</small><span class="n ${g >= 0 ? 'bien' : 'mal'}">${sg(g)}</span><small>tous frais déduits</small></div></div><button class="btn" data-a="confier">Confier la vente</button>`];
+  }
+  function ouvrir(f) { if (marche) arreter(); feuille = f; sur = null; dessinerFeuille(); const d = $('feuille'); if (!d.open) d.showModal(); if (!accueil) rendre(); }
   function dessinerFeuille() {
-    const d = $('feuille'), c = d.querySelector('.fc'), y = c ? c.scrollTop : 0, [t, h] = F[feuille](), act = document.activeElement, cle = act && d.contains(act) ? [act.dataset.a, act.dataset.v, act.dataset.n] : null, garde = d.dataset.f === feuille + titre;
-    d.innerHTML = `<div class="ft"><h2 id="ftitre">${t}</h2><button class="x" data-a="fermer" aria-label="Fermer">✕</button></div><div class="fc">${h}</div>`; d.dataset.f = feuille + titre;
+    const d = $('feuille'), c = d.querySelector('.fc'), y = c ? c.scrollTop : 0, [t, h] = F[feuille](), act = document.activeElement, cle = act && d.contains(act) ? [act.dataset.a, act.dataset.v, act.dataset.n] : null, garde = d.dataset.f === feuille;
+    d.innerHTML = `<div class="ft"><h2 id="ftitre">${t}</h2><button class="x" data-a="fermer" aria-label="Fermer">✕</button></div><div class="fc">${h}</div>`; d.dataset.f = feuille;
     if (garde) d.querySelector('.fc').scrollTop = y;
     if (cle) { const b = [...d.querySelectorAll('button')].find((x) => x.dataset.a === cle[0] && x.dataset.v === cle[1] && x.dataset.n === cle[2] && !x.disabled); if (b) b.focus({ preventScroll: true }); }
   }
-  $('feuille').addEventListener('close', () => { feuille = null; titre = null; sur = null; });
+  $('feuille').addEventListener('close', () => { feuille = null; sur = null; });
   $('feuille').addEventListener('click', (e) => { if (e.target === $('feuille')) $('feuille').close(); });
 
   // --- Rendu
   let cashVu = null;
   function rendre() {
-    const m = $('main'), ph = accueil ? 'accueil' : S.fin ? 'fin' : S.phase, cle = ph + (S ? S.mois + '/' + S.encheres + !!S.produit + !!S.offres + !!main + (S.auc ? J.auPlancher(S) + '' + J.encherefinie(S) : '') : ''), y = m.scrollTop, meme = cle === dernier, act = document.activeElement, aid = act && act.id;
+    const m = $('main'), ph = accueil ? 'accueil' : S.fin ? 'fin' : S.phase, cle = ph + (S && !accueil ? S.mois + '/' + S.encheres + !!S.produit + !!S.offres + App.tapis.actif() + (S.seance ? 's' + S.seance.fini : '') + (S.auc ? J.auPlancher(S) + '' + J.encherefinie(S) : '') : ''), y = m.scrollTop, meme = cle === dernier, act = document.activeElement, aid = act && act.id;
     const [c, p] = E[ph]();
-    document.body.dataset.e = ph; m.className = ph; $('haut').innerHTML = haut(); document.body.dataset.live = main ? 'atelier' : marche || /id="offre"/.test(c) ? 'oui' : ''; m.innerHTML = c; $('pied').innerHTML = p; $('pied').style.display = p ? '' : 'none';
+    document.body.dataset.e = ph; m.className = ph; $('haut').innerHTML = haut(); document.body.dataset.live = App.tapis.actif() || /id="coup"/.test(c) ? 'atelier' : marche || /id="offre"|id="live"/.test(c) ? 'oui' : ''; m.innerHTML = c; $('pied').innerHTML = p; $('pied').style.display = p ? '' : 'none';
     m.scrollTop = meme ? y : 0; if (!meme) { dernier = cle; if (act && act !== document.body && !feuille) m.focus({ preventScroll: true }); } else if (aid && $(aid)) $(aid).focus({ preventScroll: true });
-    compter(); if ($('offre')) glisser($('offre')); if (main) dessinerAtelier(); if (ph === 'achats' && !J.encherefinie(S)) majEnchere(); if (feuille && $('feuille').open) dessinerFeuille();
+    compter(); if ($('offre')) glisser($('offre')); App.apres.forEach((f) => f(ph)); if (ph === 'achats' && !J.encherefinie(S)) majEnchere(); if (feuille && $('feuille').open) dessinerFeuille();
     trophees(); sauver();
   }
   let anim = 0;
@@ -291,23 +276,6 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden && marche) { arreter(); rendre(); } });
 
-  // --- Atelier : monter des PC en choisissant les bonnes pièces, contre la montre
-  const DUREE = 25000;
-  function nouveauPC() {
-    const L = J.MODELES.filter((m) => S.produit.plan[m.id]); main.m = L[Math.floor(Math.random() * L.length)]; main.pris = []; main.or = Math.random() < 0.16;
-    if (main.n && main.vus % 3 === 0) { const b = main.bacs; for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } main.melange = true; } else main.melange = false; main.vus++;
-  }
-  function dessinerAtelier() {
-    $('atelier').innerHTML = `<div class="chrono"><b id="chrono"></b></div><div class="commande"><span>PC ${main.m.nom}${main.or ? ', en vaut 2' : ''}</span><span>Montés : <b id="monte">${main.n}</b></span></div><div id="boitier" class="${main.or ? 'or' : ''}">${D.etabli(main.m)}</div>`;
-    $('bacs').innerHTML = `<h2>${main.melange ? 'Les bacs ont bougé !' : main.n ? 'Au suivant !' : 'Posez les bonnes pièces'}</h2><div class="bacs">${main.bacs.map((id) => `<button data-a="piece" data-v="${id}" id="bac-${id}">${D.PIECES[id]}<span>${J.part(id).un}</span></button>`).join('')}</div><small>Bureau : sans carte graphique. Famille : une. Gamer : deux. Une erreur coûte 1,5 seconde.</small><button class="btn lien" data-a="arreter">Arrêter là</button>`;
-    pieces();
-  }
-  function pieces() { const vu = {}; document.querySelectorAll('#boitier .slot').forEach((e) => { const k = e.dataset.k, r = (vu[k] = (vu[k] || 0) + 1); e.classList.toggle('mis', main.pris.filter((x) => x === k).length >= r); }); }
-  function tic() {
-    if (!main) return; const r = main.fin - performance.now(), c = $('chrono'); if (r <= 0) { finAtelier(); return; } if (c) { c.style.width = `${(r / DUREE) * 100}%`; c.classList.toggle('vite', r < 6000); } main.raf = requestAnimationFrame(tic);
-  }
-  function finAtelier() { if (!main) return; cancelAnimationFrame(main.raf); const n = main.n; main = null; J.coupDeMain(S, n); son(n ? 'gagne' : 'non', 30); toast(n >= 10 ? 'Mains en or ! Quelle cadence' : n ? `${n} PC montés de vos mains` : 'Les tournevis, ce n’est pas votre truc'); rendre(); }
-
   // --- Cartes à glisser
   function glisser(c) {
     let x0 = null, dx = 0; const o = c.querySelector('.o'), x = c.querySelector('.x');
@@ -328,12 +296,12 @@
 
   // --- Actions
   const jourLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-  function demarrer(graine, niv, jour) { G.prefs.nom = ($('nom') ? $('nom').value : G.prefs.nom).trim(); S = J.creer(G.prefs.nom || 'Garage Micro', graine, niv); S.jour = jour || null; accueil = false; confirmer = false; cad = 'norm'; plan = null; main = null; dernier = ''; rendre(); if (G.vu !== 2) { G.vu = 2; ouvrir('aide'); } }
+  function demarrer(graine, niv, jour) { G.prefs.nom = ($('nom') ? $('nom').value : G.prefs.nom).trim(); S = J.creer(G.prefs.nom || 'Garage Micro', graine, niv); S.jour = jour || null; accueil = false; confirmer = false; cad = 'norm'; plan = null; App.tapis.stop(); App.criee.stop(); dernier = ''; rendre(); if (G.vu !== 2) { G.vu = 2; ouvrir('aide'); } }
   const A = {
     niveau(v) { G.prefs.nom = $('nom').value; G.prefs.niv = v; rendre(); },
     nouveau() { G.prefs.nom = $('nom').value; if (S && S.fin !== 'faillite' && !confirmer) { confirmer = true; rendre(); return; } demarrer((Math.random() * 2 ** 31) | 0, G.prefs.niv); },
     jour() { G.prefs.nom = $('nom').value; if (S && S.fin !== 'faillite' && !confirmer) { confirmer = true; rendre(); toast('Votre partie en cours sera effacée. Touchez encore pour confirmer.'); return; } const j = jourLocal(); toast('Même marché pour tout le monde aujourd’hui, en mode Patron'); demarrer(+j.replace(/-/g, ''), 'patron', j); },
-    reprendre() { accueil = false; confirmer = false; rendre(); if (G.vu !== 2) { G.vu = 2; ouvrir('aide'); } }, accueil() { arreter(); if ($('feuille').open) $('feuille').close(); accueil = true; confirmer = false; main = null; rendre(); },
+    reprendre() { accueil = false; confirmer = false; rendre(); if (G.vu !== 2) { G.vu = 2; ouvrir('aide'); } }, accueil() { arreter(); if ($('feuille').open) $('feuille').close(); accueil = true; confirmer = false; App.tapis.stop(); App.criee.stop(); rendre(); },
     bourse() { ouvrir('bourse'); }, contrats() { ouvrir('contrats'); }, conseil() { ouvrir('conseil'); }, banque() { ouvrir('banque'); }, menu() { ouvrir('menu'); }, aide() { if (accueil && $('nom')) G.prefs.nom = $('nom').value; ouvrir('aide'); }, fermer() { $('feuille').close(); },
     pref(v, n) { G.prefs[v] = !!n; sauver(); dessinerFeuille(); },
     plus(v) { if (J.embaucher(S, v)) son('clic', 8); rendre(); }, moins(v) { if (J.licencier(S, v)) son('clic'); rendre(); }, ameli(v) { if (J.ameliorer(S, v)) { son('oui', 15); toast(`${J.AMELIS.find((a) => a.id === v).nom} : installé`); } rendre(); },
@@ -343,36 +311,31 @@
     acheter() { const a = S.auc, p = a.prix / a.ref, n = J.acheter(S, quantite()); if (!n) return; son('achat', 14); if (p <= 0.8 && !J.auPlancher(S)) toast('Quelle affaire !'); if (J.encherefinie(S)) { arreter(); rendre(); } else { majEnchere(); sauver(); } },
     cadence(v) { cad = v; plan = null; son('clic'); rendre(); }, auto() { plan = null; son('clic'); rendre(); }, faire(v, n) { const c = J.capacite(S, J.CADENCES.find((x) => x.id === cad)), k = plan[v] + +n; if (k >= 0 && J.taille(plan) + +n <= c) { plan[v] = k; son('clic', 6); } rendre(); },
     produire() { const n = J.produire(S, plan, cad); if (n < 0) return; son('page', 15); plan = null; rendre(); },
-    atelier() { main = { n: 0, vus: 0, bacs: ['cpu', 'mb', 'gpu', 'ecr'], fin: performance.now() + DUREE }; nouveauPC(); rendre(); main.raf = requestAnimationFrame(tic); $('main').scrollTop = 0; }, arreter() { finAtelier(); },
-    piece(id) {
-      if (!main || main.pause) return; const b = $('bac-' + id), voulu = main.m.p[id];
-      if (main.pris.filter((x) => x === id).length >= voulu) { main.fin -= 1500; son('non', 40); b.classList.remove('faux'); void b.offsetWidth; b.classList.add('faux'); return; }
-      main.pris.push(id); son('pose', 8); pieces();
-      if (main.pris.length === Object.values(main.m.p).reduce((a, x) => a + x, 0)) { main.n += main.or ? 2 : 1; $('monte').textContent = main.n; son('oui', 14); $('boitier').classList.add('part'); main.pause = true; setTimeout(() => { if (!main) return; main.pause = false; nouveauPC(); dessinerAtelier(); }, calme() ? 60 : 230); }
-    },
+    contremaitre() { J.finTapis(S, null); rendre(); }, deleguer() { ouvrir('deleguer'); }, marge(v) { marge = +v; dessinerFeuille(); }, confier() { const v = J.deleguer(S, marge); $('feuille').close(); if (v) { son('oui', 20); toast(v.length ? `${pl(v.length, 'vente')} conclues par l’équipe` : 'Aucune offre assez bonne'); } rendre(); },
     ventes() { J.versVentes(S); son('page'); rendre(); }, pub(v) { if (J.lancerPub(S, v)) son('oui'); rendre(); }, recevoir() { J.ouvrirVentes(S); son('page'); rendre(); },
     oui() { partir(true); }, non() { partir(false); },
     nego() { if (occupe) return; const r = J.negocier(S); if (r === null) return; son(r ? 'achat' : 'perdu', r ? 14 : 40); toast(r ? 'Accepté : +8 % par PC' : 'Le client est parti vexé'); rendre(); },
     cloturer() { J.cloturer(S); if (S.fin) { G.rec = Math.max(G.rec, S.fin === 'faillite' ? 0 : J.score(S)); if (S.jour && S.mois === 12) G.jours = { [S.jour]: J.score(S) }; } son(S.fin === 'faillite' ? 'perdu' : S.fin || S.resultat > 0 ? 'gagne' : 'non', S.fin ? [40, 60, 80] : 0); rendre(); },
     journal() { J.versJournal(S); son('page'); rendre(); }, choisir(v) { const r = J.choisir(S, v); if (r) son(r.ok ? 'oui' : 'perdu', 20); rendre(); }, mois() { J.moisSuivant(S); son('page'); rendre(); if (S.mois === 3) toast('Le PC Gamer arrive au catalogue'); }, continuer() { J.continuer(S); rendre(); },
     emprunter(v) { J.emprunter(S, +v); son('achat'); rendre(); }, rembourser(v) { J.rembourser(S, +v); son('clic'); rendre(); }, assurer(v) { J.assurer(S, v); son('clic'); rendre(); },
-    titre(v) { titre = v || null; sur = null; son('clic'); dessinerFeuille(); }, ntitre(v) { nTitre = +v; dessinerFeuille(); },
-    investir() { const n = J.acheterTitre(S, titre, nTitre || J.maxAchat(S, titre)); if (n) son('achat', 10); sur = null; rendre(); }, vendre() { const n = J.vendreTitre(S, titre, nTitre || 99999); if (n) son('clic', 10); sur = null; rendre(); },
     opa(v) { if (sur !== 'opa' + v) { sur = 'opa' + v; dessinerFeuille(); return; } if (J.lancerOPA(S, +v)) { son('gagne', [30, 40, 60]); toast(`${S.rivaux[v].nom} rejoint votre groupe. La rumeur fait grimper les autres actions.`); } sur = null; rendre(); },
     copier() { const t = `Beige & Cie${S.jour ? `, défi du ${S.jour.split('-').reverse().join('/')}` : ''} : ${nb(J.score(S))} points, ${J.filiales(S)} rachats et ${pc(J.partGroupe(S))} du marché en ${S.mois} mois.`; const non = () => toast(t); try { navigator.clipboard.writeText(t).then(() => toast('Résultat copié'), non); } catch (e) { non(); } },
   };
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.dataset.a === 'piece' && e.detail) return; /* déjà traité au toucher */ const f = A[b.dataset.a]; if (f) f(b.dataset.v, b.dataset.n); });
-  // L'atelier réagit dès le toucher ; les boutons + et − se répètent si on reste appuyé
+  const IMMEDIAT = new Set(['bac', 'oter', 'part', 'expedier', 'live']);
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (IMMEDIAT.has(b.dataset.a) && e.detail) return; /* déjà traité au toucher */ const f = A[b.dataset.a]; if (f) f(b.dataset.v, b.dataset.n, b); });
+  // Les gestes rapides réagissent dès le toucher ; les boutons + et − se répètent si on reste appuyé
   let rep = 0; const lacherRep = () => { clearTimeout(rep); clearInterval(rep); rep = 0; };
   document.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const k = b.dataset.a; if (k === 'piece') { A.piece(b.dataset.v); return; }
-    if (['plus', 'moins', 'faire'].includes(k)) { lacherRep(); const v = b.dataset.v, n = b.dataset.n; rep = setTimeout(() => { rep = setInterval(() => A[k](v, n), 110); }, 450); }
+    const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const k = b.dataset.a; const v = b.dataset.v, n = b.dataset.n; if (IMMEDIAT.has(k)) A[k](v, n, b);
+    if (['plus', 'moins', 'faire', 'part'].includes(k)) { lacherRep(); rep = setTimeout(() => { rep = setInterval(() => A[k](v, n), k === 'part' ? 170 : 110); }, k === 'part' ? 320 : 450); }
   });
   for (const x of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(x, lacherRep);
 
   // --- Démarrage ; claude.hot garde la partie si la page est mise à jour pendant qu'on joue
-  const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ S, G, accueil }));
-  const boot = (d) => { if (d && d.S) { lire(d); accueil = S ? d.accueil : true; } rendre(); };
-  if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
+  const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => (App.solo !== undefined ? { S: App.solo, G, accueil: true, C: S } : { S, G, accueil, C: App.coopS || null }));
+  const boot = (d) => { if (d && d.G) { lire(d); accueil = S ? d.accueil : true; } rendre(); };
+  Object.defineProperties(App, Object.getOwnPropertyDescriptors({ E, F, A, $, J, D, esc, typo, nb, eu, sg, pl, pc, PCs, mois, de, COUL, NOMS, son, toast, rendre, ouvrir, dessinerFeuille, sauver, calme, defi, note, compter: () => { cashVu = S ? S.cash : null; },
+    get S() { return S; }, set S(x) { S = x; }, get accueil() { return accueil; }, set accueil(x) { accueil = x; }, get feuille() { return feuille; }, get sur() { return sur; }, set sur(x) { sur = x; }, get G() { return G; },
+    demarrer() { if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data); }  }));
   window.__jeu = () => S;
 }

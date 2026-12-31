@@ -1,0 +1,16 @@
+// Vérifie la couche réseau entre 3 pages, avec pertes et latence : node tests/reseau.js
+const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs'), assert = require('assert'), D = path.resolve(__dirname, '..');
+(async () => {
+  const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end('<script src="/net.js"></script>'.replace('src="/net.js"', '') .replace('></script>', '>' + fs.readFileSync(D + '/tests/fausse-room.js') + '</script>') + '<script>' + fs.readFileSync(D + '/net.js') + '</script>'); }).listen(0), url = 'http://localhost:' + srv.address().port;
+  const b = await chromium.launch(), c = await b.newContext(), P = []; for (let i = 0; i < 3; i++) { const p = await c.newPage(); p.on('pageerror', (e) => console.log('ERREUR', i, e.message)); await p.goto(url); P.push(p); }
+  const go = (p, code, hote, n) => p.evaluate(async ([code, hote, n]) => { window.J = { etats: [], actions: [], dir: null, liens: [] }; window.N = await Net.ouvrir({ code, hote, moi: { u: Net.alea(8, 'abcdefghij'), n, c: 1, t0: Date.now() }, sur: { joueurs: (l) => { J.j = l; }, etat: (o) => J.etats.push(o), direct: (l) => { J.dir = l; }, action: (j, a) => J.actions.push(j.n + ':' + a.x), perdu: (e) => { J.perdu = e; }, lien: (ok) => J.liens.push(ok) } }); return N.code; }, [code, hote, n]);
+  const code = await go(P[0], null, true, 'Patron'); await go(P[1], code, false, 'Léa<b>'); await go(P[2], code, false, 'Max'); await P[0].waitForTimeout(700);
+  assert.deepStrictEqual(await P[0].evaluate(() => J.j.map((x) => x.n)), ['Patron', 'Léab', 'Max']);
+  const gros = { nom: 'É&<img src=x>', t: Array.from({ length: 300 }, (_, i) => i * 7919 % 1000), h: Array.from({ length: 60 }, () => [1.5, 2.25, 'dé']) }; await P[0].evaluate((o) => N.publier(o), gros);
+  await Promise.all([1, 2].map((i) => P[i].evaluate(() => { for (let k = 0; k < 30; k++) setTimeout(() => N.agir({ x: k }), k * 45); }))); await P[0].evaluate(() => N.direct({ t: 12 })); await P[0].waitForTimeout(3000);
+  for (const i of [1, 2]) { const e = await P[i].evaluate(() => J.etats[J.etats.length - 1]); assert.strictEqual(e.nom, 'É&img src=x'); assert.deepStrictEqual(e.t, gros.t); assert.strictEqual((await P[i].evaluate(() => J.dir)).t, 12); }
+  const a = await P[0].evaluate(() => J.actions); for (const n of ['Léab', 'Max']) assert.deepStrictEqual(a.filter((x) => x.startsWith(n)).map((x) => +x.split(':')[1]), Array.from({ length: 30 }, (_, i) => i), 'actions reçues une fois, dans l’ordre');
+  await P[0].close(); await P[1].waitForTimeout(6500); assert.deepStrictEqual(await P[1].evaluate(() => J.liens), [false]); await P[1].evaluate(() => { N.reprendre(); return N.publier({ suite: 1 }); }); await P[1].waitForTimeout(900);
+  assert.deepStrictEqual(await P[2].evaluate(() => [J.etats[J.etats.length - 1], J.liens]), [{ suite: 1 }, [false, true]]); await P[2].evaluate(() => N.agir({ x: 99 })); await P[1].waitForTimeout(600); assert.deepStrictEqual(await P[1].evaluate(() => J.actions), ['Max:99']);
+  console.log('réseau ok, présence max', await P[1].evaluate(() => window.__max), 'octets'); await b.close(); srv.close();
+})().catch((e) => { console.error('ÉCHEC', e.message); process.exit(1); });
