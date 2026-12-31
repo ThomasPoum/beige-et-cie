@@ -1,4 +1,4 @@
-// Réseau de la coop : relie 2 à 4 téléphones par la « room » de claude.ai (présence uniquement, donc ouverte à tous les invités).
+// Réseau de la coop : relie 2 à 4 téléphones, par la « room » de claude.ai (présence uniquement) ou, ailleurs, par salle.js.
 // Un téléphone est le patron : il détient l'état et le diffuse. Les autres lui envoient des actions numérotées,
 // répétées jusqu'à l'accusé de réception : un message perdu ne casse rien. Tout ce qui arrive est nettoyé avant usage.
 (function () {
@@ -10,14 +10,14 @@
   async function decoder(t) { const u = deb64(t.slice(1)); return JSON.parse(new TextDecoder().decode(t[0] === 'z' ? await flux(u, new DecompressionStream('deflate-raw')) : u)); }
   // Retire de tout texte reçu les caractères qui pourraient former du HTML ; borne profondeur et tailles
   function propre(x, p = 0) {
-    if (typeof x === 'string') return x.slice(0, 400).replace(/[<>"'`]/g, '');
+    if (typeof x === 'string') return x.slice(0, 400).replace(/'/g, '’').replace(/[<>"`]/g, '');
     if (typeof x === 'number') return Number.isFinite(x) ? x : 0; if (typeof x === 'boolean' || x === null) return x;
     if (p > 8 || typeof x !== 'object') return null; if (Array.isArray(x)) return x.slice(0, 400).map((y) => propre(y, p + 1));
     const o = {}; for (const k of Object.keys(x).slice(0, 120)) if (/^[\w$-]{1,41}$/.test(k) && !(k in Object.prototype)) o[k] = propre(x[k], p + 1); return o;
   }
   const alea = (n, L) => Array.from(crypto.getRandomValues(new Uint32Array(n)), (x) => L[x % L.length]).join('');
   let room = null, essai = null;
-  const dispo = () => (essai = essai || (async () => { if (!window.claude || typeof window.claude.use !== 'function') return null; room = await window.claude.use('room'); return room; })().catch(() => null));
+  const dispo = () => (essai = essai || (async () => { if (!window.claude || typeof window.claude.use !== 'function') { room = window.Salle ? window.Salle.ouvrir() : null; return room; } room = await window.claude.use('room'); return room; })().catch(() => null));
 
   // Parties ouvertes autour de moi : le patron s'annonce dans le hall commun
   function annonces(fn) {
@@ -27,7 +27,7 @@
 
   async function ouvrir({ code, hote, moi, sur }) { // moi = {u, n, c} ; sur = rappels {joueurs, etat, direct, action, perdu, lien}
     if (!(await dispo())) throw new Error('indisponible');
-    code = code || alea(4, LETTRES); const R = await room.join('bc-' + code.toLowerCase());
+    code = code || alea(4, LETTRES); const nom = 'bc-' + code.toLowerCase(), R = await (room.perso ? room.join(nom, hote) : room.join(nom)), patience = room.perso ? 16000 : 5000;
     const N = { code, hote, moi }; let joueurs = [], ferme = false, seq = 0, file = [], faits = {}, doc = null, docId = 0, tour = 0, recu = {}, lu = 0, dirVu = null, dernierHote = Date.now(), vuHote = false, absent = false;
     const poser = (p) => R.presence(p).catch(() => {});
     const lire = () => {
@@ -56,19 +56,19 @@
     const bat = setInterval(() => { // diffuse les morceaux de l'état tant que quelqu'un ne l'a pas
       if (ferme) return;
       if (N.hote && doc && joueurs.some((j) => !j.moi && j.x.k !== docId)) { tour = (tour + 1) % doc.length; poser({ d: [docId, tour, doc.length, doc[tour]] }); }
-      if (!N.hote && !joueurs.some((j) => j.hote)) { if (Date.now() - dernierHote > 5000 && !absent) { absent = true; sur.lien(false, vuHote); } }
+      if (!N.hote && !joueurs.some((j) => j.hote)) { if (Date.now() - dernierHote > (vuHote ? 6000 : patience) && !absent) { absent = true; sur.lien(false, vuHote); } }
     }, 110);
     poser({ r: hote ? 'h' : 'g', u: moi.u, n: moi.n, c: moi.c, t0: moi.t0, q: [], k: 0, ...(hote ? { a: {} } : {}) });
     if (hote) room.presence({ hote: { c: code, n: moi.n } }).catch(() => {});
     let enCours = 0;
     Object.assign(N, {
-      joueurs: () => joueurs, connecte: () => R.connected(),
+      joueurs: () => joueurs, connecte: () => R.connected(), etat: () => R.etat || null,
       agir(a) { file.push([++seq, a]); if (file.length > 12) file.shift(); poser({ q: file }); },
       async publier(o) { const n = ++enCours, t = await coder(o); if (n !== enCours || ferme) return; docId = Math.max(docId + 1, Date.now() % 1e12); doc = []; for (let i = 0; i < t.length; i += MORCEAU) doc.push(t.slice(i, i + MORCEAU)); tour = 0; poser({ d: [docId, 0, doc.length, doc[0]] }); },
       direct(o) { poser({ l: o }); }, profil(p) { Object.assign(moi, p); poser(p); if (N.hote) room.presence({ hote: { c: code, n: moi.n } }).catch(() => {}); },
-      reprendre() { N.hote = true; absent = false; faits = {}; joueurs.forEach((j) => { if (Array.isArray(j.x.q) && j.x.q.length) faits[j.u] = j.x.q[j.x.q.length - 1][0] | 0; }); moi.t0 = Date.now(); poser({ r: 'h', t0: moi.t0, a: { ...faits }, q: [], l: null }); room.presence({ hote: { c: code, n: moi.n } }).catch(() => {}); },
+      reprendre() { N.hote = true; if (R.devenirHub) R.devenirHub(); absent = false; faits = {}; joueurs.forEach((j) => { if (Array.isArray(j.x.q) && j.x.q.length) faits[j.u] = j.x.q[j.x.q.length - 1][0] | 0; }); moi.t0 = Date.now(); poser({ r: 'h', t0: moi.t0, a: { ...faits }, q: [], l: null }); room.presence({ hote: { c: code, n: moi.n } }).catch(() => {}); },
       fermer() { if (ferme) return; ferme = true; clearInterval(bat); off(); if (N.hote) room.presence({ hote: null }).catch(() => {}); R.leave().catch(() => {}); },
     }); return N;
   }
-  window.Net = { dispo, annonces, ouvrir, propre, alea };
+  window.Net = { coder, decoder, perso: () => !!(room && room.perso), dispo, annonces, ouvrir, propre, alea };
 })();

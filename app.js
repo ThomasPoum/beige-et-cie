@@ -216,6 +216,7 @@
       return ['Menu', `<div class="carte lig"><h3 class="g">Sons</h3><div class="seg" style="width:128px"><button data-a="pref" data-v="son" data-n="" aria-pressed="${!G.prefs.son}">Non</button><button data-a="pref" data-v="son" data-n="1" aria-pressed="${G.prefs.son}">Oui</button></div></div>
         <div class="carte lig"><div class="g"><h3>Enchères tranquilles</h3><small>Le prix baisse deux fois moins vite</small></div><div class="seg" style="width:128px"><button data-a="pref" data-v="calme" data-n="" aria-pressed="${!G.prefs.calme}">Non</button><button data-a="pref" data-v="calme" data-n="1" aria-pressed="${G.prefs.calme}">Oui</button></div></div>
         <button class="btn b2" data-a="aide">Comment jouer</button><button class="btn b2" data-a="accueil">Écran d’accueil</button>
+        <h2>Ma sauvegarde</h2><p>Elle reste dans ce navigateur. Pour changer d’appareil ou d’adresse, copiez-la ici et collez-la là-bas.</p><button class="btn b2" data-a="exporter">Copier ma sauvegarde</button><textarea id="imp" rows="3" aria-label="Sauvegarde à importer" placeholder="Collez une sauvegarde ici"></textarea><button class="btn b2" data-a="importer">Importer</button>
         <h2>Trophées</h2>${TROPHEES.map(([id, n, x]) => `<div class="lig tro ${G.tro[id] ? 'ok' : ''}"><span class="med">${G.tro[id] ? '★' : '?'}</span><div class="g"><h3>${n}</h3><small>${typo(x)}</small></div></div>`).join('')}`];
     },
     aide() {
@@ -298,6 +299,9 @@
   const jourLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   function demarrer(graine, niv, jour) { G.prefs.nom = ($('nom') ? $('nom').value : G.prefs.nom).trim(); S = J.creer(G.prefs.nom || 'Garage Micro', graine, niv); S.jour = jour || null; accueil = false; confirmer = false; cad = 'norm'; plan = null; App.tapis.stop(); App.criee.stop(); dernier = ''; rendre(); if (G.vu !== 2) { G.vu = 2; ouvrir('aide'); } }
   const A = {
+    exporter() { App.net().coder({ G, S: App.solo !== undefined ? App.solo : S, C: App.coopS || null }).then((t) => { const x = 'BEIGE1' + t, main = () => { $('imp').value = x; $('imp').select(); toast('Copiez le texte sélectionné'); }; try { navigator.clipboard.writeText(x).then(() => toast('Sauvegarde copiée'), main); } catch (e) { main(); } }); },
+    importer() { const t = $('imp').value.trim(); if (App.coop) { toast('Quittez d’abord la partie à plusieurs'); return; } if (!/^BEIGE1[zn][A-Za-z0-9+/=]+$/.test(t)) { toast('Ce texte n’est pas une sauvegarde'); return; }
+      const av = JSON.stringify({ G, S }); App.net().decoder(t.slice(6)).then((o) => { o = App.net().propre(o); const uid = G.uid; if (!o || !o.G) throw new Error('vide'); lire(o); G.uid = uid; accueil = true; dernier = ''; $('feuille').close(); if (S) E[S.fin ? 'fin' : S.phase](); rendre(); toast('Sauvegarde importée'); }).catch(() => { lire(JSON.parse(av)); rendre(); toast('Sauvegarde illisible'); }); },
     niveau(v) { G.prefs.nom = $('nom').value; G.prefs.niv = v; rendre(); },
     nouveau() { G.prefs.nom = $('nom').value; if (S && S.fin !== 'faillite' && !confirmer) { confirmer = true; rendre(); return; } demarrer((Math.random() * 2 ** 31) | 0, G.prefs.niv); },
     jour() { G.prefs.nom = $('nom').value; if (S && S.fin !== 'faillite' && !confirmer) { confirmer = true; rendre(); toast('Votre partie en cours sera effacée. Touchez encore pour confirmer.'); return; } const j = jourLocal(); toast('Même marché pour tout le monde aujourd’hui, en mode Patron'); demarrer(+j.replace(/-/g, ''), 'patron', j); },
@@ -333,8 +337,8 @@
 
   // --- Démarrage ; claude.hot garde la partie si la page est mise à jour pendant qu'on joue
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => (App.solo !== undefined ? { S: App.solo, G, accueil: true, C: S } : { S, G, accueil, C: App.coopS || null }));
-  const boot = (d) => { if (d && d.G) { lire(d); accueil = S ? d.accueil : true; } rendre(); };
-  Object.defineProperties(App, Object.getOwnPropertyDescriptors({ E, F, A, $, J, D, esc, typo, nb, eu, sg, pl, pc, PCs, mois, de, COUL, NOMS, son, toast, rendre, ouvrir, dessinerFeuille, sauver, calme, defi, note, compter: () => { cashVu = S ? S.cash : null; },
+  const boot = (d) => { if (d && d.G) { lire(d); accueil = S ? d.accueil : true; } rendre(); if (App.apresBoot) App.apresBoot(); };
+  Object.defineProperties(App, Object.getOwnPropertyDescriptors({ E, F, A, $, J, D, esc, typo, nb, eu, sg, pl, pc, PCs, mois, de, COUL, NOMS, son, toast, rendre, ouvrir, dessinerFeuille, sauver, calme, defi, note, net: () => window.Net, compter: () => { cashVu = S ? S.cash : null; },
     get S() { return S; }, set S(x) { S = x; }, get accueil() { return accueil; }, set accueil(x) { accueil = x; }, get feuille() { return feuille; }, get sur() { return sur; }, set sur(x) { sur = x; }, get G() { return G; },
     demarrer() { if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data); }  }));
   window.__jeu = () => S;

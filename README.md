@@ -1,7 +1,13 @@
 # Beige & Cie
 
 Jeu de gestion mobile, hommage à *Cartel's Euros* (Créatiel). Ouvrir `index.html`, aucune installation.
-Le jeu solo fonctionne partout. La coop « Coup de feu » (2 à 4 téléphones) a besoin de la connexion en direct `room` des artifacts claude.ai.
+Seul, ou en coop « Coup de feu » de 2 à 4 joueurs, chacun sur son téléphone.
+
+## Mise en ligne
+
+Site statique, sans compilation : n'importe quel hébergeur https convient. Avec GitHub Pages : *Settings > Pages > Deploy from a branch > main, / (root)*.
+
+Pour la coop, les téléphones se parlent directement (WebRTC, mise en relation par le serveur public de PeerJS). Si la liaison directe échoue, les messages passent, chiffrés avec le code de la partie, par des relais MQTT publics (EMQX, HiveMQ). Ces services sont gratuits et sans garantie. Sur claude.ai, le jeu utilise la connexion `room` des artifacts à la place.
 
 ## Fichiers
 
@@ -9,6 +15,8 @@ Le jeu solo fonctionne partout. La coop « Coup de feu » (2 à 4 téléphones) 
 - `app.js` : écrans du solo. `criee.js` : séance de bourse en direct. `tapis.js` : contrôle des cartons à l'usine.
 - `direct.js` : règles de la manche coop en temps réel, calculées par le téléphone du patron seulement.
 - `net.js` : réseau. Le patron diffuse l'état ; les autres envoient des actions numérotées, répétées jusqu'à l'accusé de réception. Tout ce qui arrive est nettoyé.
+- `salle.js` : liaison entre téléphones hors de claude.ai. `site.js`, `sw.js`, `manifest.webmanifest` : installation et jeu hors connexion.
+- `lib/` : PeerJS, MQTT.js et qrcode-generator, sous licence MIT, copiés tels quels.
 - `coop.js` : salon, réunion partagée, postes, crises. `sprites.js` : dessins SVG. `style.css` : mise en page et couleurs.
 
 ## Tests
@@ -16,4 +24,5 @@ Le jeu solo fonctionne partout. La coop « Coup de feu » (2 à 4 téléphones) 
 - `node tests/simulation.js [parties]` : règles et équilibrage du solo, avec des joueurs automatiques.
 - `node tests/direct.js` : règles et équilibrage de la coop.
 - `node tests/reseau.js` : réseau entre 3 pages, avec pertes et latence (`tests/fausse-room.js` imite la vraie connexion).
+- `node tests/salle.js direct` : vraie liaison WebRTC entre 3 pages. `node tests/salle.js relais <node_modules avec aedes et ws>` : relais chiffré.
 - `node tests/partie.js <dossier>`, `node tests/etats.js <dossier>`, `node tests/coop.js <dossier> <joueurs> <durée>` : vraies parties dans Chromium, avec captures (Playwright requis).
