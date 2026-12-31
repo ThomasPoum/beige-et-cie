@@ -449,6 +449,15 @@
   function vendreDirect(S, id, n, pu) { if (!modele(id) || S.pcs[id] < n) return false; sortir(S, id, n); S.ca += Math.round(n * pu); return true; }
   function clorDirect(S, prime) { if (prime) mouvement(S, 'divers', Math.round(prime)); S.offres = []; S.iOffre = 0; cloturer(S); }
 
+  // Coop : décisions simplifiées, une seule carte votée par mois
+  function planEquipe(S) { // agrandit l'équipe d'un cran en gardant l'équilibre assembler / vendre / encaisser
+    const s0 = { ...S.staff }, c0 = capacite(S); S.staff.o += Math.max(1, Math.round(s0.o * 0.3)); const cap = capacite(S); while (volume(S) * 3.4 < cap * 1.15 && S.staff.c < MAXSTAFF) S.staff.c++; while (S.staff.a * 8 < cap * 1.1 && S.staff.a < MAXSTAFF) S.staff.a++;
+    const plus = { o: S.staff.o - s0.o, c: S.staff.c - s0.c, a: S.staff.a - s0.a }, n = plus.o + plus.c + plus.a; S.staff = s0; return { plus, cout: n * EMBAUCHE, mois: plus.o * 4000 + plus.c * 5000 + plus.a * 4500, pc: cap - c0 };
+  }
+  function agrandir(S) { const p = planEquipe(S); if (S.phase !== 'embauche' || S.cash < p.cout) return false; for (const k in p.plus) S.staff[k] += p.plus[k]; mouvement(S, 'personnel', -p.cout); return true; }
+  const prixDirect = (S, i) => Math.round(CAPITAL * moyenne3(S, 'r' + i) * PRIME); // en coop, on rachète d'un bloc, sans passer par la Bourse
+  function racheterDirect(S, i) { const p = prixDirect(S, i); if (S.phase !== 'embauche' || !S.rivaux[i] || S.rivaux[i].filiale || S.cash < p) return false; S.titres['r' + i] = CAPITAL * SEUIL; S.achatTitres['r' + i] = 0; const c0 = S.cash; S.cash += 1e9; const ok = lancerOPA(S, i), paye = c0 + 1e9 - S.cash; S.cash = c0; S.livre.opa += paye; if (ok) mouvement(S, 'opa', -p); return ok; }
+
   // --- Fin de mois
   function part3(S) { // parts de marché sur les 3 derniers mois
     const h = S.hist.slice(-3), t = Array(Math.max(...h.map((l) => l.length))).fill(0); h.forEach((l) => l.forEach((x, i) => (t[i] += x)));
@@ -568,7 +577,7 @@
   }
   function versAchats(S) { if (S.phase === 'embauche') { S.phase = 'achats'; S.encheres = 0; ouvrirEnchere(S); } }
 
-  root.Jeu = { budget, ouvrirDirect, acheterDirect, monterDirect, vendreDirect, clorDirect, cote, PARTS, JOBS, CADENCES, MODELES, PUBS, BUYERS, CLIENTS, AMELIS, NIVEAUX, TITRES, APPORTS, NEWS, DEFIS, DILEMMES, PHASES, STEPS, HAUT, PLANCHER, MAX_PRET, DECOUVERT, TAUX, LOYER, EMBAUCHE, ASSURANCE, CAPITAL, SEUIL, PLAFOND, PRIME, DIVIDENDE, MAXSTAFF,
+  root.Jeu = { planEquipe, agrandir, prixDirect, racheterDirect, budget, ouvrirDirect, acheterDirect, monterDirect, vendreDirect, clorDirect, cote, PARTS, JOBS, CADENCES, MODELES, PUBS, BUYERS, CLIENTS, AMELIS, NIVEAUX, TITRES, APPORTS, NEWS, DEFIS, DILEMMES, PHASES, STEPS, HAUT, PLANCHER, MAX_PRET, DECOUVERT, TAUX, LOYER, EMBAUCHE, ASSURANCE, CAPITAL, SEUIL, PLAFOND, PRIME, DIVIDENDE, MAXSTAFF,
     creer, migrer, masse, loyer, charges, embaucher, licencier, ameliorer, emprunter, rembourser, ouverte, assurer, cours, cotes, irival, estFiliale, devis, maxAchat, acheterTitre, vendreTitre, portefeuille, tendance, prixOPA, peutOPA, TICS, DELAI, PAR_SEANCE, cotees, ouvrirSeance, tic, fermerSeance, versEquipe, lancerOPA, filiales, valeur,
     versAchats, ouvrirEnchere, battre, besoin, auPlancher, encherefinie, cout1, acheter, cloreEnchere, fermerEnchere, capacite, parOuvrier, dispo, modele, demande, taille, pieces, planAuto, depannage, produire, CONSIGNES, consigne, finTapis, versVentes, totalPC, valPC,
     signer, livrable, livrer, lancerPub, volume, nbOffres, trier, deleguer, saturation, ouvrirVentes, offre, rentabilite, repondre, chanceNego, negocier, prevision, part3, partGroupe, cloturer, continuer, versJournal, choisir, moisSuivant, conseils, score, tarif, part };

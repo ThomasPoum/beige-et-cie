@@ -17,12 +17,13 @@ Pour la coop, les téléphones se parlent directement (WebRTC, mise en relation 
 - `net.js` : réseau. Le patron diffuse l'état ; les autres envoient des actions numérotées, répétées jusqu'à l'accusé de réception. Tout ce qui arrive est nettoyé.
 - `salle.js` : liaison entre téléphones hors de claude.ai. `site.js`, `sw.js`, `manifest.webmanifest` : installation et jeu hors connexion.
 - `lib/` : PeerJS, MQTT.js et qrcode-generator, sous licence MIT, copiés tels quels.
-- `coop.js` : salon, réunion partagée, postes, crises. `sprites.js` : dessins SVG. `style.css` : mise en page et couleurs.
+- `coop.js` : salon, postes, réunion à un seul vote. L'échauffement guide la première vente, puis chaque manche apporte une seule nouveauté (voir `NIV` dans `direct.js`). `sprites.js` : dessins SVG. `style.css` : mise en page et couleurs.
 
 ## Tests
 
 - `node tests/simulation.js [parties]` : règles et équilibrage du solo, avec des joueurs automatiques.
 - `node tests/direct.js` : règles et équilibrage de la coop.
+- `node tests/coop.js <dossier> <joueurs> <durée> <manche>` : des débutants simulés ne touchent que ce que l'écran met en évidence.
 - `node tests/reseau.js` : réseau entre 3 pages, avec pertes et latence (`tests/fausse-room.js` imite la vraie connexion).
 - `node tests/salle.js direct` : vraie liaison WebRTC entre 3 pages. `node tests/salle.js relais <node_modules avec aedes et ws>` : relais chiffré.
 - `node tests/partie.js <dossier>`, `node tests/etats.js <dossier>`, `node tests/coop.js <dossier> <joueurs> <durée>` : vraies parties dans Chromium, avec captures (Playwright requis).
