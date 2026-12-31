@@ -1,0 +1,27 @@
+// Captures d'états avancés (Titan, contrats, rachat, fins, ancienne sauvegarde) : node tests/etats.js dossier [moteur v1]
+const { chromium } = require('playwright'), path = require('path'), assert = require('assert'), { Jeu: J } = require('../engine.js'), out = process.argv[2] || '.';
+function base(fin, stop) { // joue simplement jusqu'au mois voulu, et s'arrête à l'étape voulue
+  const S = J.creer('Beige Power', 77, 'stage');
+  for (;;) {
+    while (S.propos.length && S.contrats.length < 2) J.signer(S, 0, true); const but = Math.min(12, 2 + S.mois);
+    while (S.staff.o < but && S.cash > 60000 && J.embaucher(S, 'o')); while (J.volume(S) * 3.4 < J.capacite(S) && J.embaucher(S, 'c')); while (S.staff.a * 8 < J.capacite(S) && J.embaucher(S, 'a')); if (S.cash > 150000) J.ameliorer(S, 'visseuse');
+    if (S.mois === fin && stop === 'embauche') return S; J.versAchats(S);
+    while (S.phase === 'achats') { while (!J.encherefinie(S) && !J.auPlancher(S)) { J.battre(S); if (S.mois === fin && stop === 'achats' && S.auc.pas > 14) return S; if (S.stock[S.auc.id] < J.besoin(S, S.auc.id) && S.auc.prix <= S.auc.ref) J.acheter(S, 2); } J.fermerEnchere(S); }
+    if (S.mois === fin && stop === 'production') return S; J.produire(S, J.planAuto(S), 'norm'); J.coupDeMain(S, 6); J.versVentes(S);
+    if (S.mois === fin && stop === 'ventes') return S; for (let i = S.contrats.length; i--;) J.livrer(S, i, 999); J.ouvrirVentes(S); if (S.mois === fin && stop === 'offre') return S;
+    while (J.offre(S)) J.repondre(S, S.pcs[J.offre(S).m] > 0); J.cloturer(S); if (S.mois === fin && stop === 'bilan') return S; J.continuer(S); J.versJournal(S); if (S.mois === fin && stop === 'journal') return S; if (S.dil) J.choisir(S, 'b'); J.moisSuivant(S);
+  }
+}
+const riche = (S) => { S.cash = 900000; J.acheterTitre(S, 'r2', 300); J.acheterTitre(S, 'gpu', 100); return S; }, fin = (f) => { const S = base(9, 'bilan'); S.fin = f; if (f === 'victoire') { S.rivaux.forEach((r) => { r.filiale = 5; }); S.gagne = true; } return S; };
+const L = [['contrat', 4, 'embauche'], ['achats', 9, 'achats'], ['usine', 9, 'production'], ['livrer', 5, 'ventes'], ['offre', 9, 'offre'], ['titan', 7, 'journal'], ['bourse', 9, 'embauche', '[data-a=bourse]'], ['rachat', 9, 'embauche', '[data-a=bourse]', '[data-a=titre][data-v=r2]'], ['bilan', 10, 'bilan']];
+(async () => {
+  const b = await chromium.launch(), un = async (nom, S, clics, w, h, th) => {
+    const p = await (await b.newContext({ viewport: { width: w, height: h }, colorScheme: th })).newPage(); p.setDefaultTimeout(5000); p.on('pageerror', (e) => console.log('ERREUR', nom, e.message));
+    await p.addInitScript((d) => { window.claude = { hot: { ready: (f) => f(d), snapshot() {} } }; }, { S, accueil: false, G: { prefs: { son: false, niv: 'patron', nom: 'Beige Power', q: 3 }, tro: {}, rec: 100, jours: {}, vu: 2 } });
+    await p.goto('file://' + path.resolve(__dirname, '../index.html')); await p.waitForTimeout(400); for (const c of clics) await p.click(c); await p.waitForTimeout(2200); await p.screenshot({ path: `${out}/${nom}-${w}.png` }); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) console.log('déborde', nom, w); await p.context().close();
+  };
+  await Promise.all([...L.map(([n, m, s, ...c], i) => { const S = base(m, s); return un(n, n === 'bourse' || n === 'rachat' ? riche(S) : S, c, i % 3 ? 390 : 360, i % 3 ? 844 : 680, i % 2 ? 'dark' : 'light'); }), un('victoire', fin('victoire'), [], 390, 844, 'light'), un('annee', fin('annee'), [], 390, 844, 'dark'), un('faillite', fin('faillite'), [], 390, 844, 'light')]);
+  if (process.argv[3]) { // une partie commencée avec la première version doit continuer
+    const { Jeu: V } = require(path.resolve(process.argv[3])), S = V.creer('Ancienne', 3); V.versAchats(S); while (S.phase === 'achats') { V.battre(S); V.acheter(S, 1); V.battre(S); V.fermerEnchere(S); } V.produire(S, 'norm'); const N = J.migrer(JSON.parse(JSON.stringify(S))); assert(N.v === 2 && N.cash === S.cash && N.pcs.famille === S.pc && N.phase === 'embauche'); await un('ancienne', S, [], 390, 844, 'light'); }
+  await b.close(); console.log('états ok');
+})();
