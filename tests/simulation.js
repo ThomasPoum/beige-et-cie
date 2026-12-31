@@ -11,47 +11,48 @@ function jouer(seed, B) {
   const S = J.creer('Test', seed, B.niv), jal = { opa1: 0, contrats: 0 };
   for (;;) {
     if (S.phase === 'bourse') { // achète la cible après une baisse ; le joueur « trader » joue aussi les dépêches
-      const E = J.ouvrirSeance(S), cible = 'r' + [2, 0, 1, 3].find((k) => S.rivaux[k] && !S.rivaux[k].filiale), libre = () => S.cash - (J.capacite(S) * 8600 + J.charges(S) * 0.5) * B.fr - B.res, c0 = S.cash + J.portefeuille(S);
+      const E = J.ouvrirSeance(S), cible = 'r' + [2, 0, 1, 3].find((k) => S.rivaux[k] && !S.rivaux[k].filiale), libre = () => S.cash - (J.capacite(S) * 8600 + J.charges(S) * 0.5) * B.fr - B.res * J.echE(S), c0 = S.cash + J.portefeuille(S);
       while (E && J.tic(S)) { if (B.trader) E.dep.forEach((d) => { const id = 'r' + d.i; if (E.tic === d.t + 2 && d.h && libre() > 0) J.acheterTitre(S, id, Math.min(100, Math.floor(libre() / J.cours(S, id)))); if (E.tic === d.t + 2 && !d.h || E.tic === d.t + 17 && d.h) if (id !== cible) J.vendreTitre(S, id, 999); }); if (B.opa && E.tic === J.TICS - 3 && libre() > 0 && cible !== 'rundefined') J.acheterTitre(S, cible, Math.floor(libre() / J.cours(S, cible))); if (!B.opa && B.trader && E.tic === J.TICS - 1) E.dep.forEach((d) => J.vendreTitre(S, 'r' + d.i, 999)); }
       if (E) { jal.gains = (jal.gains || 0) + S.cash + J.portefeuille(S) - c0; jal.seances = (jal.seances || 0) + 1; assert(S.seance.fini); } J.versEquipe(S);
     }
-    const sol = () => J.charges(S), fdr = () => (J.capacite(S) + J.parOuvrier(S)) * 8600 * B.fr + B.res;
+    const sol = () => J.charges(S), fdr = () => (J.capacite(S) + J.parOuvrier(S)) * 8600 * B.fr + B.res * J.echE(S);
     if (B.contrats) while (S.propos.length) J.signer(S, 0, S.propos[0].n / (S.propos[0].fin - S.mois + 1) < J.capacite(S) * 0.8);
     if (B.pret && S.mois === 1) J.emprunter(S, B.pret); if (S.pret && S.cash > S.pret + fdr() * 1.5) J.rembourser(S, S.pret);
-    const but = Math.min(B.max, 2 + Math.floor(S.mois * B.croit));
+    const but = Math.min(B.max, S.staff.o + Math.max(1, Math.ceil(B.croit)));
     while (S.staff.o < but && S.cash > fdr() && J.embaucher(S, 'o'));
-    while (J.volume(S) * 3.4 < J.capacite(S) * 1.15 && S.cash > 9000 + B.res && J.embaucher(S, 'c'));
-    while (S.staff.a * 8 < J.capacite(S) && J.embaucher(S, 'a'));
-    if (B.ameli) for (const a of J.AMELIS) if (S.cash > a.cout + fdr()) J.ameliorer(S, a.id);
+    while (J.lotsDemandes(S) < J.capacite(S) * 1.15 && S.cash > (9000 + B.res) * J.echE(S) && J.embaucher(S, 'c'));
+    while (J.encaissables(S) < J.capacite(S) && J.embaucher(S, 'a'));
+    { const a = J.apercuPalier(S); if (B.palier && a && S.staff.o >= B.max * 0.6 && S.cash > a.cout + a.apres * 8600 * 0.45 + a.charges * 0.4) { J.monterPalier(S); jal.pal = S.usine; jal['p' + S.usine] = S.mois; } }
+    if (B.ameli) for (const a of J.AMELIS) if (S.cash > J.coutAmeli(S, a) + fdr()) J.ameliorer(S, a.id);
     if (B.opa) { const i = [2, 0, 1, 3].find((k) => S.rivaux[k] && !S.rivaux[k].filiale && S.cash - J.prixOPA(S, k) > fdr() * 0.6 && J.peutOPA(S, k)); if (i !== undefined) J.lancerOPA(S, i); }
     J.versAchats(S); const ech = Math.min(1, (S.cash + J.PARTS.reduce((s, p) => s + S.val[p.id], 0)) / (J.capacite(S) * 8600)), vise = () => Math.ceil(J.besoin(S, S.auc.id) * ech);
     while (S.phase === 'achats') {
-      while (!J.encherefinie(S) && !J.auPlancher(S)) { J.battre(S); const veut = vise() - S.stock[S.auc.id]; if (veut > 0 && S.auc.reste > 0 && (S.auc.prix <= S.auc.ref * B.lim || S.auc.reste <= veut + B.garde)) J.acheter(S, Math.ceil(veut / 3)); }
-      if (J.auPlancher(S)) { J.acheter(S, Math.max(0, Math.round(vise() * 1.2) - S.stock[S.auc.id])); } J.fermerEnchere(S);
+      while (!J.encherefinie(S) && !J.auPlancher(S)) { J.battre(S); const veut = Math.ceil((vise() - S.stock[S.auc.id]) / S.auc.u); if (veut > 0 && S.auc.reste > 0 && (S.auc.prix <= S.auc.ref * B.lim || S.auc.reste <= veut + B.garde)) J.acheter(S, Math.ceil(veut / 3)); }
+      if (J.auPlancher(S)) { J.acheter(S, Math.max(0, Math.ceil((vise() * 1.15 - S.stock[S.auc.id]) / S.auc.u))); } J.fermerEnchere(S);
     }
-    const cad = J.CADENCES[1], plan = J.planAuto(S, cad); if (B.dep) for (let k = J.taille(plan); k < J.capacite(S, cad); k++) { const p2 = { ...plan, famille: plan.famille + 1 }; if (J.depannage(S, p2).cout < S.cash - sol() * 0.3) plan.famille++; else break; }
+    const cad = J.CADENCES[1], plan = J.planAuto(S, cad); if (B.dep) { const q = Math.max(1, Math.floor(J.capacite(S, cad) / 40)); for (let k = J.taille(plan); k + q <= J.capacite(S, cad); k += q) { const p2 = { ...plan, famille: plan.famille + q }; if (J.depannage(S, p2).cout < S.cash - sol() * 0.3) plan.famille += q; else break; } }
     assert(J.produire(S, plan, 'norm') >= 0); J.finTapis(S, B.main ? { bons: B.main * 2, rates: 1, or: 1 } : null); J.versVentes(S);
     for (let i = S.contrats.length - 1; i >= 0; i--) J.livrer(S, i, 999);
-    if (B.pub) { const m = J.totalPC(S) - J.volume(S) * 3; if (m > 6 && S.cash > 30000) J.lancerPub(S, 'radio'); else if (m > 0 && S.cash > 10000) J.lancerPub(S, 'affiche'); }
+    if (B.pub) { const m = (J.totalPC(S) - J.lotsDemandes(S) * 0.9) / J.echU(S); if (m > 6 && S.cash > 30000 * J.echE(S)) J.lancerPub(S, 'radio'); else if (m > 0 && S.cash > 10000 * J.echE(S)) J.lancerPub(S, 'affiche'); }
     J.ouvrirVentes(S); let o; if (B.delegue) { J.deleguer(S, B.delegue); }
-    while ((o = J.offre(S))) { const reste = S.offres.length - S.iOffre, r = J.rentabilite(S, o); if (B.nego && !o.nego && reste > 2 && S.pcs[o.m] && J.negocier(S) === false) continue; J.repondre(S, S.pcs[o.m] > 0 && (o.pu / 10 >= r.cours * B.seuil || J.totalPC(S) > reste * 3)); }
-    for (const x of J.TITRES) if (J.prevision(S).caisse < 5000 && S.titres[x.id]) J.vendreTitre(S, x.id, Math.ceil((8000 - J.prevision(S).caisse) / J.cours(S, x.id) * 1.2));
-    while (J.prevision(S).caisse < 0 && J.emprunter(S, 10000));
+    while ((o = J.offre(S))) { const reste = J.ouvertes(S).length, r = J.rentabilite(S, o); if (B.nego && !o.nego && reste > 2 && S.pcs[o.m] && J.negocier(S) === false) continue; J.repondre(S, S.pcs[o.m] > 0 && (o.pu / 10 >= r.cours * B.seuil || J.totalPC(S) > reste * 3 * J.echU(S))); }
+    for (const x of J.TITRES) if (J.prevision(S).caisse < 5000 * J.echE(S) && S.titres[x.id]) J.vendreTitre(S, x.id, Math.ceil((8000 * J.echE(S) - J.prevision(S).caisse) / J.cours(S, x.id) * 1.2));
+    while (J.prevision(S).caisse < 0 && J.emprunter(S, Math.round(10000 * J.echE(S))));
     J.cloturer(S); verifier(S); if (!jal.opa1 && J.filiales(S)) jal.opa1 = S.mois;
-    if (S.fin && S.fin !== 'annee') return { fin: S.fin, mois: S.mois, part: J.partGroupe(S), ...jal, n: J.filiales(S), c: S.stats.contrats };
-    if (S.mois >= 48) return { fin: 'long', mois: 48, part: J.partGroupe(S), ...jal, n: J.filiales(S), c: S.stats.contrats };
+    if (S.fin && S.fin !== 'annee') return { fin: S.fin, mois: S.mois, part: J.partGroupe(S), ...jal, n: J.filiales(S), c: S.stats.contrats, pcm: S.vendus * 10 };
+    if (S.mois >= 48) return { fin: 'long', mois: 48, part: J.partGroupe(S), ...jal, n: J.filiales(S), c: S.stats.contrats, pcm: S.vendus * 10 };
     J.continuer(S); J.versJournal(S); if (S.dil) J.choisir(S, seed % 2 ? 'a' : 'b') || J.choisir(S, 'b'); J.moisSuivant(S);
   }
 }
-const X = { trader: 1, max: 9, croit: 1, res: 0, fr: 1, lim: 1.05, garde: 5, seuil: .95, dep: 1, pub: 1, nego: 1, ameli: 1, opa: 1, contrats: 1, pret: 50000, main: 6 };
+const X = { trader: 1, palier: 1, max: 9, croit: 1, res: 0, fr: 1, lim: 1.05, garde: 5, seuil: .95, dep: 1, pub: 1, nego: 1, ameli: 1, opa: 1, contrats: 1, pret: 50000, main: 6 };
 const BOTS = {
   passif: { max: 2, croit: 0, res: 0, fr: 1, lim: 1, garde: 1, seuil: .95 }, bon: { ...X, max: 7, croit: .5, res: 10000, nego: 0, main: 0, pret: 0, lim: 1 }, expert: X,
-  stagiaire: { ...X, niv: 'stage' }, requin: { ...X, niv: 'requin' }, delegue: { ...X, delegue: 0.02 }, sansOPA: { ...X, opa: 0 }, fonceur: { ...X, max: 14, croit: 4, fr: 0, lim: 1.4, garde: 20 }, dormeur: { max: 2, croit: 0, res: 9e9, fr: 1, lim: 0, garde: -99, seuil: 9 },
+  stagiaire: { ...X, niv: 'stage' }, requin: { ...X, niv: 'requin' }, legende: { ...X, niv: 'legende' }, sansPalier: { ...X, palier: 0 }, delegue: { ...X, delegue: 0.02 }, sansOPA: { ...X, opa: 0 }, fonceur: { ...X, max: 14, croit: 4, fr: 0, lim: 1.4, garde: 20 }, dormeur: { max: 2, croit: 0, res: 9e9, fr: 1, lim: 0, garde: -99, seuil: 9 },
   tradeurSeul: { max: 2, croit: 0, res: 0, fr: 1, lim: 1, garde: 1, seuil: .95, trader: 1 },
 };
 for (const [n, B] of Object.entries(BOTS)) {
   const R = Array.from({ length: NB }, (_, i) => jouer(i * 7919 + 1, B)), f = (k) => Math.round((R.filter((r) => r.fin === k).length / NB) * 100) + '%', m = (k, L = R) => { const a = L.map((r) => r[k]).sort((x, y) => x - y); return Math.round(a[a.length >> 1] || 0); };
-  console.log(n.padEnd(10), 'empire', f('victoire').padEnd(4), 'faillite', f('faillite').padEnd(4), '| empire au mois', m('mois', R.filter((r) => r.fin === 'victoire')), '1er rachat', m('opa1', R.filter((r) => r.opa1)), 'rachats', m('n'), 'contrats', m('c'), 'part', m('part') + '%', 'bourse/séance', Math.round(R.reduce((s, r) => s + (r.gains || 0), 0) / Math.max(1, R.reduce((s, r) => s + (r.seances || 0), 0))));
+  console.log(n.padEnd(10), 'empire', f('victoire').padEnd(4), 'faillite', f('faillite').padEnd(4), '| empire au mois', m('mois', R.filter((r) => r.fin === 'victoire')), '1er rachat', m('opa1', R.filter((r) => r.opa1)), 'rachats', m('n'), 'contrats', m('c'), 'part', m('part') + '%', 'PC/mois à la fin', m('pcm'), 'paliers aux mois', [1, 2, 3, 4, 5].map((k) => m('p' + k, R.filter((r) => r['p' + k])) || '-').join('/'), 'bourse/séance', Math.round(R.reduce((s, r) => s + (r.gains || 0), 0) / Math.max(1, R.reduce((s, r) => s + (r.seances || 0), 0))));
 }
 { const S = J.creer('x', 5); assert(!J.licencier(S, 'a')); const c = S.cash; J.embaucher(S, 'o'); J.licencier(S, 'o'); assert.strictEqual(S.cash, c); assert(!J.emprunter(S, 100001)); J.emprunter(S, 20000); assert(J.rembourser(S, 99999) && S.pret === 0 && S.cash === c);
   assert(!J.lancerOPA(S, 0)); S.cash = 1e6; assert.strictEqual(J.acheterTitre(S, 'r2', 50), 0, 'pas d’achat hors séance'); S.phase = 'bourse'; S.mois = 4; J.ouvrirSeance(S); const px = J.prixOPA(S, 0); assert.strictEqual(J.acheterTitre(S, 'r0', 9999), J.PAR_SEANCE); assert(J.prixOPA(S, 0) < px, 'détenir des parts réduit la facture'); const v = S.cash; J.vendreTitre(S, 'r0', 100); assert(S.cash < 1e6 && S.cash > v, 'aller-retour jamais gagnant'); assert.strictEqual(J.acheterTitre(S, 'r0', 10), 0, 'plafond de séance');

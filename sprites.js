@@ -34,6 +34,8 @@
     coin: perso({ p: '#f7d7bd', ch: '#a8551f', t: 'long', ht: '#c94f7c', v: 'col' }),
     hyper: perso({ p: '#b97a50', ac: '#e2401f', t: 'casquette', ht: '#ffc531', v: 'col' }),
     ecole: perso({ p: '#8d5a3a', ch: '#8b8580', t: 'court', ht: '#46618c', v: 'cravate', ac: '#1f1a17', l: 1 }),
+    data: perso({ p: '#5f3a26', ch: '#1f1a17', t: 'long', ht: '#2f8fe8', v: 'gilet' }),
+    labo: perso({ p: '#f3c9a5', ch: '#8b8580', t: 'long', ht: '#f3efe6', v: 'cravate', ac: '#a869de', l: 1 }),
     conseil: perso({ p: '#e0a878', ch: '#3a2a1e', t: 'chignon', ht: '#e2401f', v: 'gilet', l: 1 }),
   };
   const ecran = (x, y, s, dedans) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M6 0H74C78 0 80 3 80 7V52C80 56 78 58 74 58H6C2 58 0 56 0 52V7C0 3 2 0 6 0Z" fill="#eee3c4"/><path d="M74 0C78 0 80 3 80 7V52C80 56 78 58 74 58H6C3 58 1 57 0 54C40 55 74 52 74 0Z" fill="#c9b98d"/><rect x="7" y="6" width="64" height="43" rx="5" fill="#8d8160"/><rect x="9" y="8" width="60" height="39" rx="6" fill="#12302f"/>${dedans || '<path d="M15 16H42M15 23H54M15 30H36" stroke="#7dffb0" stroke-width="3"/>'}<path d="M12 12C24 8 40 9 52 10C34 16 20 24 13 38Z" fill="#ffffff1c"/><circle cx="66" cy="53" r="1.8" fill="#38d977"/><path d="M28 58H52L56 65H24Z" fill="#c9b98d"/><rect x="18" y="64" width="44" height="5" rx="2.5" fill="#e4d7b2"/></g>`;
@@ -53,7 +55,12 @@
     gamer: '<rect x="9" y="8" width="60" height="39" rx="6" fill="#26103a"/><path d="M9 47L30 24H48L69 47Z" fill="#6b2a78"/><path d="M30 24H48V12H30Z" fill="#ff8a3a"/><path d="M35 24V16H43V24Z" fill="#26103a"/><path d="M39 47V33M33 38H45" stroke="#ffe07a" stroke-width="4"/>',
   };
   const ordi = (id) => { const s = ecran(0, 1, 1, FOND[id]) + tour(86, 1, 1); return svg('0 0 122 72', id === 'gamer' ? nuit(ecran(0, 1, 1, '')) .replace(/<rect x="9" y="8" width="60" height="39" rx="6" fill="#12302f"\/>/, FOND.gamer) + nuit(tour(86, 1, 1)) : s, 'pc'); };
-  const PCS = { bureau: ordi('bureau'), famille: ordi('famille'), gamer: ordi('gamer') };
+  // Serveurs : une baie de tiroirs à voyants ; la version IA ajoute des ventilateurs et un petit cerveau
+  const baie = (ia) => {
+    const c1 = ia ? '#3c2f63' : '#444a5e', c2 = ia ? '#281e47' : '#2b3042', v = ia ? '#ff7ad9' : '#7dffb0', L = [0, 1, 2, 3].map((i) => { const y = 7 + i * 15.5; return `<rect x="30" y="${y}" width="62" height="12.5" rx="2" fill="#151926"/><path d="M34 ${y + 4}H58M34 ${y + 8.5}H58" stroke="#5d6480" stroke-width="1.6"/>${ia ? `<circle cx="69" cy="${y + 6.2}" r="4.6" fill="#3a3358" stroke="#a99be0" stroke-width="1.4"/><path d="M66 ${y + 6.2}H72M69 ${y + 3.2}V${y + 9.2}" stroke="#a99be0" stroke-width="1.2"/>` : `<rect x="63" y="${y + 3}" width="13" height="6.5" rx="1" fill="#2f63d8"/>`}<circle cx="82" cy="${y + 6.2}" r="2" fill="${v}"/><circle cx="87.5" cy="${y + 6.2}" r="2" fill="${i % 2 ? '#ffc531' : v}"/>`; }).join('');
+    return svg('0 0 122 72', `<rect x="24" y="1" width="74" height="69" rx="4" fill="${c1}"/><path d="M98 5V66C98 69 97 70 94 70H92V1H94C97 1 98 2 98 5Z" fill="${c2}"/>${L}<path d="M28 70H36V72H28ZM86 70H94V72H86Z" fill="#151926"/>${ia ? '<path d="M96 9C96 2 104 0 107 4C112 1 119 5 117 11C122 14 120 22 115 22C113 27 105 27 103 23C96 24 93 16 96 9Z" fill="#ff9ed8" stroke="#281e47" stroke-width="2"/><path d="M107 5V22M101 11C104 11 105 13 104 16M113 10C110 11 110 14 113 16" fill="none" stroke="#c24d95" stroke-width="1.8"/>' : ''}`, 'pc');
+  };
+  const PCS = { bureau: ordi('bureau'), famille: ordi('famille'), gamer: ordi('gamer'), serveur: baie(false), ia: baie(true) };
   const PCKO = svg('0 0 122 72', ecran(0, 1, 1, '<rect x="9" y="8" width="60" height="39" rx="6" fill="#b3241a"/><path d="M39 15V31" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="39" cy="39" r="3.4" fill="#fff"/>') + tour(86, 1, 1), 'pc');
   // Établi : boîtier ouvert, avec un emplacement par pièce du modèle
   const pose = (id, x, y, w, k) => PIECES[id].replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${w}" data-k="${k}" `).replace('class=""', 'class="slot"');

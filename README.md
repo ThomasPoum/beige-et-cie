@@ -19,6 +19,13 @@ Pour la coop, les téléphones se parlent directement (WebRTC, mise en relation 
 - `lib/` : PeerJS, MQTT.js et qrcode-generator, sous licence MIT, copiés tels quels.
 - `coop.js` : salon, postes, réunion à un seul vote. L'échauffement guide la première vente, puis chaque manche apporte une seule nouveauté (voir `NIV` dans `direct.js`). `sprites.js` : dessins SVG. `style.css` : mise en page et couleurs.
 
+## Échelle et équilibrage
+
+- `PALIERS` (engine.js) : du garage à la gigafactory, `k` multiplie ce que fait chaque employé, la taille des commandes et celle des enchères. Les montants en euros suivent `echE`.
+- `NIVEAUX` : quatre niveaux de concurrents, valables en solo et en coop.
+- Enchères : tout se compte en caisses de `auc.u` lots, pour rester lisible à toutes les échelles.
+- Coop : un geste fabrique une « série » (`echelle` dans direct.js). Seul le temps limite la production.
+
 ## Tests
 
 - `node tests/simulation.js [parties]` : règles et équilibrage du solo, avec des joueurs automatiques.
