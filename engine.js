@@ -438,8 +438,8 @@
 
   // --- Coup de feu (coop) : achats, montage et ventes immédiats, sans passer par les étapes
   function ouvrirDirect(S) { if (S.phase !== 'embauche') return false; S.phase = 'ventes'; S.produit = { n: 0, plan: { bureau: 0, famille: 0, gamer: 0 }, cad: 'norm', cout: 0, main: { passe: 1 } }; S.frais = Math.round(charges(S) / Math.max(1, capacite(S))); S.rivaux.forEach((r) => PARTS.forEach((p) => { r.stock[p.id] = Math.round(r.cap * between(S, 0.72, 1.08)); })); return true; }
-  // En direct, l'argent des ventes de la manche est utilisable tout de suite, dans la limite de ce que les comptables encaissent
-  const budget = (S) => Math.floor(S.cash + (S.vendus ? S.ca * Math.min(1, (S.staff.a * 8) / S.vendus) : 0));
+  // En direct, l'argent des ventes de la manche est utilisable tout de suite
+  const budget = (S) => Math.floor(S.cash + S.ca);
   function acheterDirect(S, id, n, pu) { const c = Math.round(n * pu); if (!part(id) || budget(S) < c) return false; S.stock[id] += n; S.val[id] += c; mouvement(S, 'achats', -c); return true; }
   function monterDirect(S, id, n) {
     const m = modele(id); if (!m || S.mois < m.des || PARTS.some((p) => S.stock[p.id] < m.p[p.id] * n)) return false; let cout = 0; const av = totalPC(S);
@@ -447,11 +447,11 @@
     S.pcs[id] += n; S.pv[id] += cout; S.q = (S.q * av + n) / (av + n); S.produit.n += n; S.produit.plan[id] += n; S.produit.cout += Math.round(cout); return true;
   }
   function vendreDirect(S, id, n, pu) { if (!modele(id) || S.pcs[id] < n) return false; sortir(S, id, n); S.ca += Math.round(n * pu); return true; }
-  function clorDirect(S, prime) { if (prime) mouvement(S, 'divers', Math.round(prime)); S.offres = []; S.iOffre = 0; cloturer(S); }
+  function clorDirect(S, prime) { if (prime) mouvement(S, 'divers', Math.round(prime)); S.offres = []; S.iOffre = 0; cloturer(S, true); }
 
   // Coop : décisions simplifiées, une seule carte votée par mois
   function planEquipe(S) { // agrandit l'équipe d'un cran en gardant l'équilibre assembler / vendre / encaisser
-    const s0 = { ...S.staff }, c0 = capacite(S); S.staff.o += Math.max(1, Math.round(s0.o * 0.3)); const cap = capacite(S); while (volume(S) * 3.4 < cap * 1.15 && S.staff.c < MAXSTAFF) S.staff.c++; while (S.staff.a * 8 < cap * 1.1 && S.staff.a < MAXSTAFF) S.staff.a++;
+    const s0 = { ...S.staff }, c0 = capacite(S); S.staff.o += Math.max(1, Math.round(s0.o * 0.3)); const cap = capacite(S); while (volume(S) * 3.4 < cap * 1.15 && S.staff.c < MAXSTAFF) S.staff.c++;
     const plus = { o: S.staff.o - s0.o, c: S.staff.c - s0.c, a: S.staff.a - s0.a }, n = plus.o + plus.c + plus.a; S.staff = s0; return { plus, cout: n * EMBAUCHE, mois: plus.o * 4000 + plus.c * 5000 + plus.a * 4500, pc: cap - c0 };
   }
   function agrandir(S) { const p = planEquipe(S); if (S.phase !== 'embauche' || S.cash < p.cout) return false; for (const k in p.plus) S.staff[k] += p.plus[k]; mouvement(S, 'personnel', -p.cout); return true; }
@@ -469,13 +469,13 @@
     return { encaisse: enc, attente: S.ca - enc, creances: S.creances, charges: ch, impots: imp, caisse: Math.round(S.cash + enc + S.creances - ch - imp) };
   }
   const partGroupe = (S) => (S.parts ? S.parts[0] + S.rivaux.reduce((s, r, i) => s + (r.filiale ? S.parts[i + 1] || 0 : 0), 0) : 0);
-  function cloturer(S) {
+  function cloturer(S, tout) { // tout : en coop, les ventes sont encaissées en entier, pour que la caisse reste facile à suivre
     if (S.phase !== 'ventes') return;
     const L = S.livre;
     if (S.vendus && !totalPC(S)) avance(S, 'vide', 1);
     if (S.defi.fait >= S.defi.but) { S.defi.ok = true; S.stats.defis = (S.stats.defis || 0) + 1; mouvement(S, 'divers', S.defi.prime); }
     if (S.creances) { mouvement(S, 'creances', S.creances); S.creances = 0; }
-    const lots = S.staff.a * 8, taux = S.vendus ? Math.min(1, lots / S.vendus) : 1, encaisse = Math.round(S.ca * taux);
+    const lots = S.staff.a * 8, taux = S.vendus && !tout ? Math.min(1, lots / S.vendus) : 1, encaisse = Math.round(S.ca * taux);
     mouvement(S, 'ventes', encaisse); S.creances = S.ca - encaisse;
     mouvement(S, 'salaires', -masse(S)); mouvement(S, 'loyer', -loyer(S)); if (S.assure) mouvement(S, 'assurance', -ASSURANCE);
     mouvement(S, 'interets', -Math.round(S.pret * TAUX) - (S.cash < 0 ? Math.round(-S.cash * 0.05) : 0));
