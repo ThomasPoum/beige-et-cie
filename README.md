@@ -25,6 +25,9 @@ Pour la coop, les téléphones se parlent directement (WebRTC, mise en relation 
 - Labo (solo) : `AMELIS` (machines à niveaux), `RD_MODELES`, `PUCES`. Une puce trouvée donne une licence (`licence`) : royalties, forfait ou exclusivité. En coop, rien à chercher : les machines s'achètent directement, jusqu'au niveau 2.
 - Locaux (solo) : `PLATEAU` postes par tranche, à louer ou à rendre. La phase `plan` fixe la production avant les enchères, qui peuvent être sautées.
 - Bourse (solo) : `causes` liste ce qui fait bouger un cours (activité, actualité, annonces, cycle) ; `majCours` l'applique en fin de mois. `RANGS` ouvre la Bourse par étapes. `majClimat` gère l'euphorie, l'alerte, le krach et la reprise. Obligations : `marcheObl`, `emettre`, `echeances`. `noter` archive les statistiques dans `S.sta`.
+- Contrats (solo) : `GENRES` donne à chaque genre son prix, son délai et sa pénalité. `jugerContrat` calcule part de l'usine, écart avec le marché et risque, pour la carte comme pour les robots. En duel (`duel`), signer l'un écarte l'autre. Une seule cadence d'usine.
+- Licences (solo) : `royaltie` suit le marché puis fond quand la puce est dépassée (`vigueur`), `forfait` paie dix mois comptant, l'exclusivité ajoute jusqu'à 8 % à nos prix.
+- Filiales (solo) : `ELAN_DIV` fixe la croissance mensuelle selon la part versée. 25 % gagne à court terme, 12 % sur un à deux ans, 5 % sur trois ans.
 - Agents (solo) : `derouler` joue les étapes confiées aux agents et s'arrête à la première qui revient au joueur ; `enchainer` joue plusieurs mois. IA : `TAILLES`, `RIVAUX_IA`, `partsIA`. Filiales : `reglerFiliale`, `elanFiliale`.
 - Marché du PC (solo) : `marchePC` donne sa taille, `saturation` punit ceux qui l'inondent. Générations : `niveauMarche` avance tous les 10 mois, `prixTech` compare avec nos puces, cartes et écrans trouvés au labo.
 - Rivaux : `CARACTERE`, une `affaire` au plus par mois (`tirerAffaire`, `repondreAffaire`). `S.raid` est l'attaque de Titan : à 50 %, la partie est perdue.
@@ -36,6 +39,7 @@ Pour la coop, les téléphones se parlent directement (WebRTC, mise en relation 
 
 - `node tests/simulation.js [parties]` : règles et équilibrage du solo, avec des joueurs automatiques.
 - `node tests/bourse.js` : bien lire le marché doit rapporter plus que le hasard.
+- `node tests/choix.js [parties]` : contrats, versements des filiales et licences doivent rester de vrais choix.
 - `node tests/ia.js` : rentabilité du laboratoire d'IA.
 - `node tests/singe.js [secondes]` : clics au hasard dans des parties avancées, à la recherche d'erreurs.
 - `node tests/direct.js` : règles et équilibrage de la coop.

@@ -212,3 +212,6 @@ h4{margin:0}.fc h3{margin-top:4px}
 .rang-b{display:grid;gap:4px;background:var(--creux);border-radius:16px;padding:10px 14px}.rang-b .crans{margin:0}
 .affaire{display:flex;gap:12px;align-items:center}.affaire2{box-shadow:0 0 0 4px var(--c)}.affaire2 h2{font-size:21px;line-height:1.15}.affaire2 .action{padding:11px 13px}.affaire2 .action h3{display:flex;justify-content:space-between;gap:10px;font-size:17px}.prixa{white-space:nowrap;font-weight:900}
 .tech{display:grid;grid-template-columns:1fr 1fr auto;gap:4px 10px;align-items:center;font-weight:700}.tech .barre{position:relative;overflow:visible}.tech .barre i{border-radius:9px}.tech em{position:absolute;top:-4px;width:4px;height:22px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+/* Contrat proposé : quatre faits et un risque */
+.faits{display:grid;grid-template-columns:1fr 1fr;gap:8px}.faits>div{background:var(--creux);border-radius:14px;padding:8px 11px;display:grid;gap:2px;align-content:start;min-width:0}.faits b{font-size:18px;font-weight:900;line-height:1.15}.faits .barre{height:8px;margin:3px 0}
+.risque{display:grid;gap:2px;border-radius:14px;padding:9px 11px;box-shadow:inset 0 0 0 2px var(--rq)}.risque.r0>b,.risque.r2>b{color:var(--rq)}.risque.r0{--rq:var(--bien)}.risque.r1{--rq:var(--or)}.risque.r2{--rq:var(--mal)}
