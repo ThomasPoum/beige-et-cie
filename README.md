@@ -12,7 +12,7 @@ Pour la coop, les téléphones se parlent directement (WebRTC, mise en relation 
 ## Fichiers
 
 - `engine.js` : règles, sans affichage. Les réglages d'équilibrage sont en tête de fichier. Compte en lots de 10 ; l'interface affiche des PC et des pièces.
-- `app.js` : écrans du solo. `criee.js` : séance de bourse en direct. `tapis.js` : contrôle des cartons à l'usine.
+- `app.js` : écrans du solo. `stats.js` : courbes et finances. `bourse.js` : actions et obligations. `tapis.js` : contrôle des cartons à l'usine.
 - `direct.js` : règles de la manche coop en temps réel, calculées par le téléphone du patron seulement.
 - `net.js` : réseau. Le patron diffuse l'état ; les autres envoient des actions numérotées, répétées jusqu'à l'accusé de réception. Tout ce qui arrive est nettoyé.
 - `salle.js` : liaison entre téléphones hors de claude.ai. `site.js`, `sw.js`, `manifest.webmanifest` : installation et jeu hors connexion.
@@ -24,6 +24,7 @@ Pour la coop, les téléphones se parlent directement (WebRTC, mise en relation 
 - `PALIERS` (engine.js) : du garage à la gigafactory, `k` multiplie ce que fait chaque employé, la taille des commandes et celle des enchères. Les montants en euros suivent `echE`.
 - Labo (solo) : `AMELIS` (machines à niveaux), `RD_MODELES`, `PUCES`. Une puce trouvée donne une licence (`licence`) : royalties, forfait ou exclusivité. En coop, rien à chercher : les machines s'achètent directement, jusqu'au niveau 2.
 - Locaux (solo) : `PLATEAU` postes par tranche, à louer ou à rendre. La phase `plan` fixe la production avant les enchères, qui peuvent être sautées.
+- Bourse (solo) : `causes` liste ce qui fait bouger un cours (activité, actualité, annonces, cycle) ; `majCours` l'applique en fin de mois. Obligations : `marcheObl`, `emettre`, `echeances`. `noter` archive les statistiques dans `S.sta`.
 - `NIVEAUX` : quatre niveaux de concurrents, valables en solo et en coop.
 - Enchères : tout se compte en caisses de `auc.u` lots, pour rester lisible à toutes les échelles.
 - Coop : un geste fabrique une « série » (`echelle` dans direct.js). Seul le temps limite la production.
@@ -31,6 +32,7 @@ Pour la coop, les téléphones se parlent directement (WebRTC, mise en relation 
 ## Tests
 
 - `node tests/simulation.js [parties]` : règles et équilibrage du solo, avec des joueurs automatiques.
+- `node tests/bourse.js` : bien lire le marché doit rapporter plus que le hasard.
 - `node tests/direct.js` : règles et équilibrage de la coop.
 - `node tests/coop.js <dossier> <joueurs> <durée> <manche>` : des débutants simulés ne touchent que ce que l'écran met en évidence.
 - `node tests/reseau.js` : réseau entre 3 pages, avec pertes et latence (`tests/fausse-room.js` imite la vraie connexion).

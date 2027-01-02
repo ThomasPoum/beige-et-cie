@@ -25,7 +25,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await a('ventes').click(); await shot(`m${m}-vitrine`); if (await p.locator('[data-a=livrer]:enabled').count()) await a('livrer').click(); await a('recevoir').click(); await shot(`m${m}-offre`);
       let g = 0; while (await p.locator('#offre').count() && g++ < 20) { await a('oui').click(); await p.waitForTimeout(300); }
       await shot(`m${m}-cloture`); await a('cloturer').click(); await p.waitForTimeout(450); await shot(`m${m}-bilan`); await a('journal').click(); await p.waitForTimeout(250); await shot(`m${m}-presse`);
-      if (await a('choisir', 'b').count()) await a('choisir', 'b').click(); await a('mois').click(); if (await a('seance').count()) { await shot('criee-avant'); if (m === 1) { await a('seance').click(); let k = 0; for (let z = 0; z < 400; z++) { if (await a('compris').count()) { await shot('lecon' + k++); await a('compris').click({ timeout: 800 }).catch(() => {}); } if (!(await p.locator('#live').count())) break; if (k === 3 && await p.locator('#cr-a:enabled').count()) { await a('part', 1).click({ timeout: 500 }).catch(() => {}); } await p.waitForTimeout(90); if (z === 60) await shot('criee'); } await shot('criee-fin'); } await a('equipe').click(); }
+      if (await a('choisir', 'b').count()) await a('choisir', 'b').click(); await a('mois').click();
     }
     await p.reload(); await p.waitForTimeout(300); await a('reprendre').click(); const s = await S(); console.log('après rechargement : mois', s.mois, s.phase, 'caisse', s.cash);
   } catch (e) { console.log('ÉCHEC', e.message.slice(0, 300)); await p.screenshot({ path: `${out}/99-echec.png` }); }
