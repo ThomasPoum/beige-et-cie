@@ -3,6 +3,7 @@
   const X = window.App, { A, F, J, D, $, eu, sg, nb, pl, pc, esc, mois } = X, S = () => X.S, REG = {};
   const COURT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], an = (m) => String(1996 + Math.ceil(m / 12)), mc = (m) => `${COURT[(m - 1) % 12]} ${an(m).slice(2)}`;
   const abrege = (v) => { const a = Math.abs(v), f = (x, u) => `${x.toLocaleString('fr-FR', { maximumFractionDigits: x < 10 ? 1 : 0 })}${u}`, s = v < 0 ? '−' : ''; return a >= 1e9 ? s + f(a / 1e9, ' Md') : a >= 1e6 ? s + f(a / 1e6, ' M') : a >= 1e4 ? s + f(a / 1e3, ' k') : s + f(a, ''); };
+  X.eus = (v) => `${abrege(v)}${Math.abs(v) >= 1e4 ? '' : '\u00a0'}€`;
   const paliers = (a, b) => { if (a === b) { a -= 1; b += 1; } const br = (b - a) / 3, p = 10 ** Math.floor(Math.log10(br)), k = [1, 2, 2.5, 5, 10].find((x) => x * p >= br) * p, L = []; for (let v = Math.floor(a / k) * k; v <= b + k * 0.999; v += k) L.push(Math.abs(v) < k / 1e6 ? 0 : v); return L; };
 
   // o = { id, mois:[], series:[{ nom, c, v:[], f }], ev:[[mois, texte]], h, repere:{ v, t } } ; une seule échelle par graphique
@@ -32,9 +33,9 @@
   let onglet = 'essentiel', choix = ['ca', 'resultat'], duree = 12, compare = false, compte = 0, rayon = 'Argent';
   const coupe = (v) => (duree ? v.slice(-duree) : v);
   const der = (k, n = 1) => { const v = S().sta[k]; return v && v.length >= n ? v[v.length - n] : null; };
-  const ecart = (k, inv) => { const a = der(k), b = der(k, 2); if (a === null || b === null || a === b) return '<small>stable</small>'; const d = a - b, bon = inv ? d < 0 : d > 0, f = cherche(k)[2]; return `<small class="${bon ? 'bien' : 'mal'}">${d > 0 ? '▲' : '▼'} ${f === eu ? `${abrege(Math.abs(d))} €` : f(Math.abs(d))}</small>`; };
+  const ecart = (k, inv) => { const a = der(k), b = der(k, 2); if (a === null || b === null || a === b) return '<small>stable</small>'; const d = a - b, bon = inv ? d < 0 : d > 0, f = cherche(k)[2]; return `<small class="${bon ? 'bien' : 'mal'}">${d > 0 ? '▲' : '▼'} ${f === eu ? `${X.eus(Math.abs(d))}` : f(Math.abs(d))}</small>`; };
   const tuile = (k, inv) => { const c = cherche(k); return c ? `<button class="carte tuile" data-a="stVoir" data-v="${k}"><small>${c[1]}</small><b class="n">${c[2](der(k) || 0)}</b>${ecart(k, inv)}${mini(S().sta[k].slice(-12))}</button>` : ''; };
-  const barres = (L) => { L = L.filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]); const mx = Math.max(...L.map((x) => x[1]), 1); return L.length ? `<div class="parts">${L.map(([t, n]) => `<div class="pm"><span>${t}</span><div><i style="width:${Math.max(2, (n / mx) * 100)}%;background:var(--c1)"></i></div><span class="n">${abrege(n)} €</span></div>`).join('')}</div>` : '<p>Rien ce mois-là.</p>'; };
+  const barres = (L) => { L = L.filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]); const mx = Math.max(...L.map((x) => x[1]), 1); return L.length ? `<div class="parts">${L.map(([t, n]) => `<div class="pm"><span>${t}</span><div><i style="width:${Math.max(2, (n / mx) * 100)}%;background:var(--c1)"></i></div><span class="n">${X.eus(n)}</span></div>`).join('')}</div>` : '<p>Rien ce mois-là.</p>'; };
   function essentiel() {
     const s = S(); if (!(s.sta.mois || []).length) return '<p>Vos chiffres apparaîtront à la fin du premier mois.</p>'; const N = J.maNote(s), ca = der('ca'), cout = Math.round((der('coutMoyen') || 0) * (der('pcs') || 0));
     return `<div class="tuiles">${tuile('caisse')}${tuile('valeur')}${tuile('resultat')}${tuile('marge')}${tuile('pcs')}${tuile('stock', true)}</div>

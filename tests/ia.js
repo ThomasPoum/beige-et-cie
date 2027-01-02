@@ -1,0 +1,9 @@
+// Économie de l'IA : trois ambitions, avec les mêmes moyens qu'une vraie partie : node tests/ia.js
+const { Jeu: J } = require('../engine.js'), assert = require('assert');
+function joue(nom, { u, part, x, lab, gpu }) { // part : fraction de la production d'IA gardée
+  const S = J.creer('x', 7, 'patron'); S.mois = 20; S.usine = u; S.staff = { o: 30, c: 20, a: 15, r: 0, f: 0, x }; S.locaux = 40; S.ameli = { labIA: lab, chaine: 2 }; S.rd.su = { m_ia: 1, c_gpu: gpu }; let inv = 0, rev = 0; const pts = [];
+  for (let m = 0; m < 30; m++) { S.cash = 1e10; S.fin = null; const n = Math.floor(J.capacite(S) * part); S.pcs.ia = n; S.pv.ia = n * 12000; inv += n * 12000; J.installer(S, 'ia', n); if (!S.ia.train) for (let k = 4; k >= 0; k--) if (J.dureeIA(S, k) <= 5) { J.entrainer(S, k); break; } S.phase = 'ventes'; S.produit = { n: 0, plan: {} }; J.cloturer(S); rev += S.livre.ia; inv -= S.livre.elec; inv += x * J.salaire(S, J.JOBS.find((j) => j.id === 'x')); if (m % 6 === 5) { const L = J.partsIA(S), b = L.find((y) => y.moi); pts.push(`mois ${S.mois} : ${b ? `${b.score} pts, ${Math.round(L.filter((y) => y.moi).reduce((s, y) => s + y.part, 0) * 100)} %` : 'rien'} contre ${Math.max(...L.filter((y) => !y.moi).map((y) => y.score))}, ${Math.round(S.livre.ia / 1e5) / 10} M€`); } J.continuer(S); J.versJournal(S); if (S.dil) J.choisir(S, 'b'); J.moisSuivant(S); }
+  console.log(nom.padEnd(22), 'investi', Math.round(inv / 1e6), 'M€, gagné', Math.round(rev / 1e6), 'M€ |', pts.join(' | ')); return rev / inv;
+}
+const a = joue('petit labo, usine', { u: 3, part: 0.03, x: 2, lab: 1, gpu: 1 }), b = joue('labo sérieux, complexe', { u: 4, part: 0.06, x: 8, lab: 2, gpu: 3 }), c = joue('tout pour l’IA, giga', { u: 5, part: 0.15, x: 20, lab: 3, gpu: 5 });
+assert(a > 0.4 && b > 1 && b > a && c > 0.7, 'un labo sérieux doit être rentable');

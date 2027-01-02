@@ -17,7 +17,7 @@
   function quitter(msg) { if (!X.coop) { ETAT.ecran = null; return; } arret(); X.coopS = C && C.d ? X.S : X.coopS; const N = X.coop.N; X.coop = null; X.S = X.solo; X.solo = undefined; C = null; R = null; vue = null; ETAT.ecran = null; X.accueil = true; if ($('feuille').open) $('feuille').close(); if (N) N.fermer(); X.rendre(); if (msg) X.toast(msg); }
   const rappels = {
     joueurs(L) { if (!X.coop) return; const av = joueurs().map((j) => j.u + j.n + j.c).join(); X.coop.joueurs = L; if (X.coop.hote) { if (R) surveiller(); else verifier(); } if (av !== L.map((j) => j.u + j.n + j.c).join()) { if (X.coop.hote) publier(); if (!R && !enDirect()) X.rendre(); } },
-    etat(o) { if (!X.coop || X.coop.hote || !o || !o.C) return; if (o.S && o.S.v === 6) X.S = o.S; const debut = C.d; C = { ...C, ...o.C }; if (C.d && X.S) { X.accueil = false; ETAT.ecran = null; } if (!C.live) { vue = null; plateau = {}; } if (!debut && C.d) X.son('gagne'); X.rendre(); },
+    etat(o) { if (!X.coop || X.coop.hote || !o || !o.C) return; if (o.S && o.S.v === 7) X.S = o.S; const debut = C.d; C = { ...C, ...o.C }; if (C.d && X.S) { X.accueil = false; ETAT.ecran = null; } if (!C.live) { vue = null; plateau = {}; } if (!debut && C.d) X.son('gagne'); X.rendre(); },
     direct(l) { if (!X.coop || X.coop.hote || !l) return; if (l.s === 'live' && C.live) { const neuf = !vue; vue = l; if (neuf) X.rendre(); else peindre(); } },
     action(j, a) { if (X.coop && X.coop.hote && a) recevoir(j.u, a); },
     perdu(c) { quitter(c === 'conflit' ? 'Quelqu’un d’autre a repris la partie. Rejoignez-la avec le code.' : 'Connexion perdue'); },
