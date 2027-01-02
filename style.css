@@ -178,3 +178,10 @@ main.accueil .seg button,.assoc~.seg button{font-size:15px;padding:6px 1px}
 .double .z-c.quatre .ctr .pc,.double .z-c .ctr .pc{display:none}.z-b .manque b{font-size:13px}
 /* Deux postes sur un très petit écran : une seule rangée de clients, ceux qu'on peut servir d'abord */
 @media(max-height:690px){.double .z-c .pret{order:-1}.double .z-c button:nth-child(n+5):not(.pret){display:none}.double .flashl{min-height:48px}.double .flashl svg{width:34px;height:34px}}
+/* Labo, locaux, plan */
+.crans{display:flex;gap:4px;margin-top:6px}.crans i{height:7px;width:26px;border-radius:5px;background:var(--trait)}.crans .ok{background:#2bb074}.crans .on{background:var(--or)}
+.ameli .att{background:var(--creux)!important;color:var(--ink)!important}.projet{gap:8px}.projet.fini{background:var(--creux);box-shadow:none}.projet .mini svg,.fdr .mini svg,.nouveau .mini svg,.fc .mini svg{max-height:56px}
+.duo>.petit{width:100%}.nav button{min-width:0}.nav span{font-size:13px;letter-spacing:-.02em}
+.nav{grid-template-columns:repeat(5,1fr)}.nav b{right:4px}
+.planche{padding:12px 16px 40px;color:#fff;display:grid;gap:10px}.planche .barre{background:#ffffff38}.planche small{color:#ffffffe0}.etapes{grid-template-columns:repeat(8,1fr)}
+.modele .pas b{font-size:18px}@media(max-width:380px){.modele .pas b{font-size:16px}}

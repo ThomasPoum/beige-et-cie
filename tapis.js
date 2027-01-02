@@ -21,7 +21,7 @@
   function tic() { if (!T) return; const r = T.fin - performance.now(), c = $('chrono'); if (r <= 0) { finir(); return; } if (c) { c.style.width = `${(r / T.duree) * 100}%`; c.classList.toggle('vite', r < 6000); } const b = $('carton'); if (b && T.c.id === 'panne') b.classList.toggle('noir', performance.now() - T.k.t > 1300); T.raf = requestAnimationFrame(tic); }
   function finir() { const r = { bons: T.bons, rates: T.rates, or: T.or }; cancelAnimationFrame(T.raf); T = null; J.finTapis(X.S, r); X.son(r.bons > r.rates ? 'gagne' : 'non', 30); X.rendre(); }
   A.tapis = () => { const c = J.consigne(X.S), duree = c.id === 'greve' ? 20000 : 30000; T = { c, duree, bons: 0, rates: 0, or: 0, n: 0, bacs: [...TYPES], fin: performance.now() + duree }; carton(); X.rendre(); $('main').scrollTop = 0; T.raf = requestAnimationFrame(tic); };
-  A.bac = (v) => { if (!T || T.pause || T.k.cont.length >= 9) return; T.k.cont.push({ k: v, r: de(30) - 15 }); X.son('pose', 8); dessiner(); };
+  A.bac = (v) => { if (!T || T.pause || T.k.cont.length >= 10) return; T.k.cont.push({ k: v, r: de(30) - 15 }); X.son('pose', 8); dessiner(); };
   A.oter = (v) => { if (!T || T.pause) return; T.k.cont.splice(+v, 1); X.son('clic', 8); dessiner(); };
   A.expedier = (v) => {
     if (!T || T.pause) return; const ok = juste(), ex = !!v, or = T.k.or; T.pause = true;

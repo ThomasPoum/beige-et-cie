@@ -18,6 +18,7 @@
 
   const echelle = (S) => J.serie(J.capacite(S) / 9); // lots fabriqués d'un geste : la « série », qui grossit avec l'entreprise
   function creer(S, uids, opt = {}) {
+    S.coop = true; S.staff.r = 0;
     const cap = J.capacite(S), e = echelle(S); // e : combien de lots représente un geste
     const niv = opt.niv || 99, R = { niv, tuto: niv === 1 ? 1 : 0, rq: {}, g: (opt.graine || S.seed) | 0, e, t: -4, duree: opt.duree || (niv <= 2 ? 100 : 120), uids: uids.slice(0, 4), ro: roles(uids, S.mois), montes: 0, rythme: opt.rythme || 1,
       px: PIECES.map(() => ({ a: 0, b: 0, k: 1 })), dep: [], cl: [], lot: null, momLot: 9, nid: 1, prochain: 0, file: [], crise: null, faites: 0, entente: 50, combo: 0, comboT: 0, fievre: 0, servis: 0, perdus: 0, venus: 0, mv: [], nm: 0, sortie: 0, raison: '', manque: 0, stats: {}, fin: false, evt: [], ne: 0, contrats: S.contrats.length };
@@ -31,7 +32,7 @@
   const argent = (R, n, x, u) => { R.mv.push([++R.nm, Math.round(n), x, u]); if (R.mv.length > 3) R.mv.shift(); };
   const dire = (R, k, u, x) => { R.evt.push([++R.ne, k, u || '', x || '']); if (R.evt.length > 5) R.evt.shift(); };
   const humeur = (R, n) => { R.entente = Math.max(0, Math.min(100, R.entente + n)); R.top = Math.max(R.top || 0, R.entente); };
-  const prix = (S, R, i) => { const id = PIECES[i], p = R.px[i]; return Math.round((J.tarif(S, id) * p.k * (S.ameli.centrale ? 0.92 : 1)) / 50) * 50; };
+  const prix = (S, R, i) => { const id = PIECES[i], p = R.px[i]; return Math.round((J.tarif(S, id) * p.k * J.remise(S)) / 50) * 50; };
   const attente = (R, m) => R.file.filter((f) => f.m === m).length * R.e; // PC encore au contrôle
   const rayon = (S, R, m) => Math.floor((S.pcs[m] - attente(R, m)) / R.e);
   const poste = (R, u, p) => (R.ro[u] || []).includes(p);

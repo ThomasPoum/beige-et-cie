@@ -12,9 +12,9 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     for (let m = 1; m <= MOIS; m++) {
       if (m === 2) { if (await a('signer', 0).count()) { await shot('contrat'); await p.locator('[data-a=signer][data-n="1"]').first().click(); } await a('plus', 'o').click(); await a('plus', 'c').click(); }
       await shot(`m${m}-equipe`); if (m === 1) { await p.evaluate(() => { document.getElementById('main').scrollTop = 420; }); await shot('equipe-bas'); }
-      if (m === 1) { await a('bourse').click(); await shot('parts'); await a('fermer').click(); await a('conseil').click(); await a('fermer').click(); }
-      await a('achats').click(); await a('qte', 0).count();
-      for (let e = 0; e < 4; e++) { if (m === 1 && e === 0) await shot('enchere-avant'); if (e === 3) await a('passer').click(); else { await a('lancer').click(); await p.waitForTimeout(3300); if (e === 0) await a('qte', 0).click(); if (await p.locator('#acheter:enabled').count()) await a('acheter').click(); if (m === 1 && e === 1) await shot('enchere-pendant'); if (await a('passer').count()) await a('passer').click(); }
+      if (m === 1) { await a('bourse').click(); await shot('parts'); await a('fermer').click(); await a('conseil').click(); await a('fermer').click(); await a('labo').click(); await shot('labo'); await a('fermer').click(); }
+      await a('plan').click(); await shot(`m${m}-plan`); await a('achats').click(); await a('qte', 0).count();
+      for (let e = 0; e < 4; e++) { if (m === 1 && e === 0) await shot('enchere-avant'); if (e === 3) await a('passer').click(); else { if (!(await p.locator('[data-a=lancer]').count())) break; await a('lancer').click(); await p.waitForTimeout(3300); if (e === 0) await a('qte', 0).click(); if (await p.locator('#acheter:enabled').count()) await a('acheter').click(); if (m === 1 && e === 1) await shot('enchere-pendant'); if (await a('passer').count()) await a('passer').click(); }
         await p.waitForTimeout(80); if (await a('clore').count()) { await shot(`plancher-${m}${e}`); if (await p.locator('#acheter:enabled').count()) await a('acheter').click(); if (await a('clore').count()) await a('clore').click(); else await a('suite').click(); } else { if (m === 1) await shot(`vendu-${e}`); await a('suite').click(); } }
       await shot(`m${m}-usine`); await a('faire', 'bureau').count(); await a('produire').click(); await shot(`m${m}-produit`);
       if (await a('tapis').count()) { await a('tapis').click(); await shot('tapis');

@@ -22,6 +22,8 @@ Pour la coop, les téléphones se parlent directement (WebRTC, mise en relation 
 ## Échelle et équilibrage
 
 - `PALIERS` (engine.js) : du garage à la gigafactory, `k` multiplie ce que fait chaque employé, la taille des commandes et celle des enchères. Les montants en euros suivent `echE`.
+- Labo (solo) : `AMELIS` (machines à niveaux), `RD_MODELES`, `PUCES`. Une puce trouvée donne une licence (`licence`) : royalties, forfait ou exclusivité. En coop, rien à chercher : les machines s'achètent directement, jusqu'au niveau 2.
+- Locaux (solo) : `PLATEAU` postes par tranche, à louer ou à rendre. La phase `plan` fixe la production avant les enchères, qui peuvent être sautées.
 - `NIVEAUX` : quatre niveaux de concurrents, valables en solo et en coop.
 - Enchères : tout se compte en caisses de `auc.u` lots, pour rester lisible à toutes les échelles.
 - Coop : un geste fabrique une « série » (`echelle` dans direct.js). Seul le temps limite la production.

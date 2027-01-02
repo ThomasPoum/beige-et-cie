@@ -26,6 +26,7 @@
   const T = ['court', 'long', 'chignon', 'court', 'chauve', 'long'];
   const equipe = (id, i) => id === 'o' ? perso({ p: P[(i * 5 + 1) % 6], t: 'casque', ht: '#3d63b8', v: 'salopette' })
     : id === 'c' ? perso({ p: P[(i * 5) % 6], ch: C[(i * 5) % 6], t: T[i % 6], ht: '#2b3550', v: 'cravate', ac: '#e2401f' })
+    : id === 'r' ? perso({ p: P[(i * 5 + 2) % 6], ch: C[(i * 3 + 5) % 6], t: T[(i * 2 + 1) % 6], ht: '#f3efe6', v: 'cravate', ac: '#0e8f98', l: 1 })
     : perso({ p: P[(i * 5 + 3) % 6], ch: C[(i + 4) % 6], t: T[(i + 2) % 6], ht: '#7c5a3c', v: 'gilet', l: 1 });
   const GENS = {
     r0: perso({ p: '#f3c9a5', ch: '#d9a93a', t: 'court', ht: '#2f63d8', v: 'cravate', ac: '#ffc531' }),
@@ -36,6 +37,7 @@
     ecole: perso({ p: '#8d5a3a', ch: '#8b8580', t: 'court', ht: '#46618c', v: 'cravate', ac: '#1f1a17', l: 1 }),
     data: perso({ p: '#5f3a26', ch: '#1f1a17', t: 'long', ht: '#2f8fe8', v: 'gilet' }),
     labo: perso({ p: '#f3c9a5', ch: '#8b8580', t: 'long', ht: '#f3efe6', v: 'cravate', ac: '#a869de', l: 1 }),
+    pro: perso({ p: '#e0a878', ch: '#1f1a17', t: 'court', ht: '#1b2233', v: 'col', l: 1 }),
     conseil: perso({ p: '#e0a878', ch: '#3a2a1e', t: 'chignon', ht: '#e2401f', v: 'gilet', l: 1 }),
   };
   const ecran = (x, y, s, dedans) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M6 0H74C78 0 80 3 80 7V52C80 56 78 58 74 58H6C2 58 0 56 0 52V7C0 3 2 0 6 0Z" fill="#eee3c4"/><path d="M74 0C78 0 80 3 80 7V52C80 56 78 58 74 58H6C3 58 1 57 0 54C40 55 74 52 74 0Z" fill="#c9b98d"/><rect x="7" y="6" width="64" height="43" rx="5" fill="#8d8160"/><rect x="9" y="8" width="60" height="39" rx="6" fill="#12302f"/>${dedans || '<path d="M15 16H42M15 23H54M15 30H36" stroke="#7dffb0" stroke-width="3"/>'}<path d="M12 12C24 8 40 9 52 10C34 16 20 24 13 38Z" fill="#ffffff1c"/><circle cx="66" cy="53" r="1.8" fill="#38d977"/><path d="M28 58H52L56 65H24Z" fill="#c9b98d"/><rect x="18" y="64" width="44" height="5" rx="2.5" fill="#e4d7b2"/></g>`;
@@ -61,6 +63,9 @@
     return svg('0 0 122 72', `<rect x="24" y="1" width="74" height="69" rx="4" fill="${c1}"/><path d="M98 5V66C98 69 97 70 94 70H92V1H94C97 1 98 2 98 5Z" fill="${c2}"/>${L}<path d="M28 70H36V72H28ZM86 70H94V72H86Z" fill="#151926"/>${ia ? '<path d="M96 9C96 2 104 0 107 4C112 1 119 5 117 11C122 14 120 22 115 22C113 27 105 27 103 23C96 24 93 16 96 9Z" fill="#ff9ed8" stroke="#281e47" stroke-width="2"/><path d="M107 5V22M101 11C104 11 105 13 104 16M113 10C110 11 110 14 113 16" fill="none" stroke="#c24d95" stroke-width="1.8"/>' : ''}`, 'pc');
   };
   const PCS = { bureau: ordi('bureau'), famille: ordi('famille'), gamer: ordi('gamer'), serveur: baie(false), ia: baie(true) };
+  PCS.station = svg('0 0 122 72', nuit(tour(2, 1, 1)) + ecran(40, 1, 1, '<rect x="9" y="8" width="60" height="39" rx="6" fill="#123a5e"/><path d="M18 40L32 16L46 40ZM46 40L56 24L62 40Z" fill="none" stroke="#7fd0ff" stroke-width="2"/><path d="M32 16L38 40" stroke="#7fd0ff" stroke-width="1.4"/>'), 'pc');
+  PCS.portable = svg('0 0 122 72', '<path d="M28 4H94C97 4 99 6 99 9V46H23V9C23 6 25 4 28 4Z" fill="#444a5e"/><path d="M94 4C97 4 99 6 99 9V46H92V4Z" fill="#2b3042"/><rect x="30" y="10" width="62" height="31" rx="2" fill="#59b7e8"/><path d="M30 34C42 24 54 28 64 32C74 26 84 28 92 32V41H30Z" fill="#2bb074"/><path d="M23 46H99L113 64C114 67 112 69 109 69H13C10 69 8 67 9 64Z" fill="#5d6480"/><path d="M9 64H113C114 67 112 69 109 69H13C10 69 8 67 9 64Z" fill="#2b3042"/><path d="M30 50H92M27 54H95M24 58H98" stroke="#2b3042" stroke-width="2.4" stroke-dasharray="6 1.6"/><circle cx="61" cy="62.5" r="2.4" fill="#dc3d1c"/>', 'pc');
+  PCS.ia2 = baie(true).replace(/#3c2f63/g, '#6b1f3a').replace(/#281e47/g, '#450f24').replace(/#ff7ad9/g, '#ffc531').replace('</svg>', '<path d="M12 20L22 40H16L21 62L3 36H10Z" fill="#ffc531" stroke="#450f24" stroke-width="2"/></svg>');
   const PCKO = svg('0 0 122 72', ecran(0, 1, 1, '<rect x="9" y="8" width="60" height="39" rx="6" fill="#b3241a"/><path d="M39 15V31" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="39" cy="39" r="3.4" fill="#fff"/>') + tour(86, 1, 1), 'pc');
   // Établi : boîtier ouvert, avec un emplacement par pièce du modèle
   const pose = (id, x, y, w, k) => PIECES[id].replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${w}" data-k="${k}" `).replace('class=""', 'class="slot"');
