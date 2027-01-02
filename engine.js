@@ -11,8 +11,8 @@
     { id: 'o', nom: 'Ouvriers', un: 'ouvrier', salaire: 4000, par: 3, effet: ['Assemble', 'lots'] },
     { id: 'c', nom: 'Commerciaux', un: 'commercial', salaire: 5000, par: 2, effet: ['Décroche', 'offres'] },
     { id: 'a', nom: 'Comptables', un: 'comptable', salaire: 4500, par: 8, effet: ['Encaisse', 'lots'] },
-    { id: 'r', nom: 'Chercheurs', un: 'chercheur', salaire: 6500, par: 10, effet: ['Trouve', 'points'] }, // solo seulement, comme les suivants
-    { id: 'f', nom: 'Analystes', un: 'analyste', salaire: 9000, par: 1, effet: ['', ''] },
+    { id: 'r', nom: 'Chercheurs', un: 'chercheur', salaire: 5000, par: 10, effet: ['Trouve', 'points'] }, // solo seulement, comme les suivants
+    { id: 'f', nom: 'Analystes', un: 'analyste', salaire: 7500, par: 1, effet: ['', ''] },
     { id: 'x', nom: 'Chercheurs en IA', un: 'chercheur en IA', salaire: 25000, par: 1, effet: ['', ''] }, // demande un laboratoire d'IA
   ];
   const CADENCES = [
@@ -22,8 +22,8 @@
   ];
   // Les modèles : pièces nécessaires, prix de référence du lot, poids habituel dans la demande, mois d'arrivée
   const MODELES = [
-    { id: 'bureau', nom: 'Bureau', txt: '0 carte graphique', p: { cpu: 1, mb: 1, gpu: 0, ecr: 1 }, prix: 11200, w: 0.36, des: 1 },
-    { id: 'famille', nom: 'Famille', txt: '1 carte graphique', p: { cpu: 1, mb: 1, gpu: 1, ecr: 1 }, prix: 14000, w: 0.4, des: 1 },
+    { id: 'bureau', nom: 'Bureau', txt: '0 carte graphique', p: { cpu: 1, mb: 1, gpu: 0, ecr: 1 }, prix: 11700, w: 0.36, des: 1 },
+    { id: 'famille', nom: 'Famille', txt: '1 carte graphique', p: { cpu: 1, mb: 1, gpu: 1, ecr: 1 }, prix: 14500, w: 0.4, des: 1 },
     { id: 'gamer', nom: 'Gamer', txt: '2 cartes graphiques', p: { cpu: 1, mb: 1, gpu: 2, ecr: 1 }, prix: 17300, w: 0.24, des: 3 },
     { id: 'serveur', nom: 'Serveur', txt: '2 processeurs, sans écran', p: { cpu: 2, mb: 1, gpu: 0, ecr: 0 }, prix: 12600, w: 0.26, des: 6 },
     { id: 'ia', nom: 'Serveur IA', txt: '2 processeurs, 3 cartes graphiques', p: { cpu: 2, mb: 1, gpu: 3, ecr: 0 }, prix: 21800, w: 0.2, des: 10 },
@@ -66,7 +66,7 @@
   // Améliorations : chaque niveau se recherche au labo (pts), puis s'achète (cout). En coop, pas de labo : tout est achetable, jusqu'au niveau 2
   const AMELIS = [
     { id: 'chaine', nom: 'Chaîne d’assemblage', niv: [{ nom: 'Visseuses électriques', cout: 32000, pts: 20, txt: 'Chaque ouvrier assemble un tiers de PC en plus' }, { nom: 'Chaîne robotisée', cout: 160000, pts: 80, txt: 'Chaque ouvrier assemble deux fois plus qu’à la main' }, { nom: 'Robots de précision', cout: 380000, pts: 240, txt: 'Un tiers de PC en plus par ouvrier' }, { nom: 'Usine sans lumière', cout: 800000, pts: 600, txt: 'Un quart de PC en plus par ouvrier' }] },
-    { id: 'banc', nom: 'Banc de test', niv: [{ cout: 22000, pts: 25, txt: 'PC mieux contrôlés, vendus 6 % plus cher' }, { cout: 70000, pts: 110, txt: 'Encore 6 % de prix en plus' }, { cout: 180000, pts: 300, txt: 'Encore 6 % de prix en plus' }] },
+    { id: 'banc', nom: 'Banc de test', niv: [{ cout: 22000, pts: 25, txt: 'PC mieux contrôlés, donc vendus plus cher' }, { cout: 70000, pts: 110, txt: 'Encore un peu de prix en plus' }, { cout: 180000, pts: 300, txt: 'Encore un peu de prix en plus' }] },
     { id: 'site', nom: 'Site web marchand', niv: [{ cout: 18000, pts: 20, txt: '2 offres de plus chaque mois, et 6 % en prime' }, { cout: 60000, pts: 90, txt: '2 offres de plus, et 6 % en prime' }, { cout: 150000, pts: 260, txt: '2 offres de plus, et 6 % en prime' }] },
     { id: 'depot', nom: 'Grand entrepôt', niv: [{ cout: 12000, pts: 15, txt: 'Plus de frais de stockage, grossiste moins cher' }, { cout: 40000, pts: 70, txt: 'Grossiste à 15 % au-dessus du cours' }, { cout: 100000, pts: 200, txt: 'Grossiste à 5 % au-dessus du cours' }] },
     { id: 'assistant', nom: 'Assistant IA maison', des: 10, niv: [{ cout: 90000, pts: 150, txt: 'Il trie les clients : 20 % d’offres en plus' }, { cout: 220000, pts: 350, txt: '35 % d’offres en plus au total' }, { cout: 500000, pts: 800, txt: '50 % d’offres en plus au total' }] },
@@ -81,8 +81,8 @@
   const TAILLES = [{ nom: 'Petit', besoin: 30, x: 1 }, { nom: 'Moyen', besoin: 200, x: 2 }, { nom: 'Grand', besoin: 1200, x: 5 }, { nom: 'Géant', besoin: 8000, x: 10 }, { nom: 'Titanesque', besoin: 50000, x: 20 }];
   const RIVAUX_IA = [{ nom: 'Minitelligence', b: 34, v: 1.9 }, { nom: 'Titan Mind', b: 27, v: 2.2 }, { nom: 'Cerveau national', b: 24, v: 1.6 }], PRENOMS = ['Gérard', 'Monique', 'Jean-Mi', 'Ginette', 'Raoul', 'Josiane', 'Marcel', 'Yvette'];
   // Au labo : modèles d'ordinateurs et composants maison. riv = mois où les concurrents y arrivent seuls
-  const RD_MODELES = [{ id: 'gamer', pts: 20, riv: 6 }, { id: 'serveur', pts: 60, riv: 11 }, { id: 'portable', pts: 110, riv: 15, req: ['c_cpu', 1] }, { id: 'ia', pts: 170, riv: 19, req: ['m_serveur', 1] }, { id: 'station', pts: 220, riv: 22, req: ['c_gpu', 1] }, { id: 'ia2', pts: 650, riv: 30, req: ['c_gpu', 3] }];
-  const PUCES = { cpu: { nom: 'Processeur Mammouth', chez: 'Silicor' }, gpu: { nom: 'Carte graphique Comète', chez: 'Voxelle' } }, PTS_PUCE = [45, 130, 300, 620, 1200], ROMAIN = ['I', 'II', 'III', 'IV', 'V'], DUREE_LIC = 18;
+  const RD_MODELES = [{ id: 'gamer', pts: 20, riv: 6 }, { id: 'serveur', pts: 60, riv: 11 }, { id: 'portable', pts: 110, riv: 15, req: ['c_ecr', 1] }, { id: 'ia', pts: 170, riv: 19, req: ['m_serveur', 1] }, { id: 'station', pts: 220, riv: 22, req: ['c_gpu', 1] }, { id: 'ia2', pts: 650, riv: 30, req: ['c_gpu', 3] }];
+  const PUCES = { cpu: { nom: 'Processeur Mammouth', chez: 'Silicor' }, gpu: { nom: 'Carte graphique Comète', chez: 'Voxelle' }, ecr: { nom: 'Écran Panorama', chez: 'Cathodix' } }, PTS_PUCE = [45, 110, 220, 400, 650, 1000, 1500, 2200], ROMAIN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'], DUREE_LIC = 18;
   // Concurrents : g = croissance mensuelle, rb = taille visée par rapport à la vôtre, m = croissance propre au marché, ruse = chance de viser la pièce qui vous manque, guerre = chance de casser les prix, pat = patience des clients en coop
   const NIVEAUX = [
     { id: 'stage', nom: 'Tranquille', pat: 1.15, m: 0.055, cash: 135000, cap: -1, agro: 0.93, opa: 0.8, g: 0.04, vit: 0.12, rb: 0.3, ruse: 0, guerre: 0, txt: 'Ils grandissent lentement et vous laissent les bonnes affaires' },
@@ -106,6 +106,9 @@
     { id: 'f_ecr', nom: 'Cathodix', c: 320, sect: 'Fournisseur', p: 'ecr', x: 'Vend les écrans. Les serveurs n’en ont pas besoin, attention.' },
     { id: 'c_hyper', nom: 'Hyper Prix', c: 260, sect: 'Client', b: 'hyper', w: ['bureau', 'famille'], x: 'Vit de la consommation des ménages.' },
     { id: 'c_data', nom: 'Hébergix', c: 300, sect: 'Client', b: 'data', w: ['serveur'], x: 'Ses centres de données grossissent avec la demande de serveurs.' },
+    { id: 'g_soft', nom: 'Fenestra', c: 32000, sect: 'Géant des logiciels', x: 'Ses logiciels tournent sur tous les PC du pays. Solide, mais très sensible aux krachs.' },
+    { id: 'g_tel', nom: 'Allô France', c: 24000, sect: 'Géant du téléphone', x: 'Internet passe par ses lignes. Monte doucement, verse de bons dividendes.' },
+    { id: 'g_film', nom: 'Studios Lumino', c: 18000, sect: 'Géant du divertissement', x: 'Un succès au cinéma et tout s’envole. Un échec, et tout s’écroule.' },
     { id: 'c_labo', nom: 'Minitelligence', c: 220, sect: 'Client', b: 'labo', w: ['ia', 'ia2'], x: 'Un pari sur l’IA : ça monte très vite, ça tombe aussi vite.' },
   ];
   // Obligations : notes, taux mensuel, risque de défaut mensuel
@@ -169,9 +172,18 @@
   const fr = (n) => Math.round(n).toLocaleString('fr-FR').replace(/\s/g, '\u00a0'), deux = (n) => { const p = 10 ** Math.max(0, Math.floor(Math.log10(Math.abs(n) || 1)) - 1); return Math.round(n / p) * p; };
   const joli = (n) => (n < 20 ? Math.max(1, Math.round(n)) : deux(n)); // deux chiffres significatifs : 1 200 plutôt que 1 187
   const SERIES = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80], serie = (n) => { let p = 1; while (n > 80) { n /= 10; p *= 10; } return SERIES.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a)) * p; };
-  const embauche = (S) => Math.round(1500 * echE(S)), salaire = (S, j) => Math.round((j.salaire * echE(S)) / 100) * 100, coutPub = (S, p) => deux(p.cout * echE(S)), nivA = (S, id) => S.ameli[id] || 0, suiteA = (S, a) => (S.coop && (a.solo || nivA(S, a.id) >= 2) ? null : a.niv[nivA(S, a.id)] || null), coutAmeli = (S, a) => { const n = suiteA(S, a); return n ? deux(n.cout * Math.max(1, echE(S) * 0.6)) : 0; }, nomA = (a, n) => a.niv[n].nom || (n ? `${a.nom} ${ROMAIN[n]}` : a.nom), remise = (S) => [1, 0.92, 0.88, 0.85][nivA(S, 'centrale')], maxPret = (S) => deux(100000 * echE(S)), decouvert = (S) => -deux(15000 * echE(S)), prixAssurance = (S) => deux(1200 * echE(S));
+  const embauche = (S) => Math.round(1500 * echE(S)), salaire = (S, j) => Math.round((j.salaire * (['r', 'f', 'x'].includes(j.id) ? echE(S) ** 0.6 : echE(S))) / 100) * 100, coutPub = (S, p) => deux(p.cout * echE(S)), nivA = (S, id) => S.ameli[id] || 0, suiteA = (S, a) => (S.coop && (a.solo || nivA(S, a.id) >= 2) ? null : a.niv[nivA(S, a.id)] || null), coutAmeli = (S, a) => { const n = suiteA(S, a); return n ? deux(n.cout * Math.max(1, echE(S) * 0.6)) : 0; }, nomA = (a, n) => a.niv[n].nom || (n ? `${a.nom} ${ROMAIN[n]}` : a.nom), remise = (S) => [1, 0.92, 0.88, 0.85][nivA(S, 'centrale')], maxPret = (S) => deux(100000 * echE(S)), decouvert = (S) => -deux(15000 * echE(S)), prixAssurance = (S) => deux(1200 * echE(S));
   const texte = (S, x) => String(x).replace(/(\d[\d\s\u00a0\u202f]*)\s?€/g, (m, a) => fr(deux(+a.replace(/\s/g, '') * echE(S))) + ' €').replace(/(\d+) pièces/g, (m, a) => fr(a * echU(S)) + ' pièces');
   const croissance = (S) => Math.min(1.8, 1 + 0.02 * (S.mois - 1)); // le marché de l'informatique grandit tout seul
+  // Taille du marché, en lots par mois (solo) : il explose, puis grandit doucement au-delà de 90 000 PC. Passé 15 % du marché, il faut casser ses prix pour vendre
+  const marchePC = (S) => { const m = S.mois, x = 45 * 1.24 ** (m - 1), p = 9000 * (1 + 0.01 * Math.max(0, m - 30)); return Math.round(1 / (1 / x ** 2 + 1 / p ** 2) ** 0.5); };
+  const emprise = (S) => { const v = (S.sta && S.sta.pcs || []).slice(-3); return v.length ? v.reduce((a, b) => a + b, 0) / v.length / 10 / marchePC(S) : 0; }; // notre part des ventes du pays
+  const marchePlein = (S) => !S.coop && volume(S) * 3.5 * echU(S) * croissance(S) > marchePC(S) * 0.9 * (S.news.dem || 1); // vendre plus est impossible, même avec plus de commerciaux
+  // Générations : puces, cartes graphiques et écrans progressent d'un cran tous les 10 mois, à partir de la deuxième année. Nos PC valent plus cher en avance, moins cher en retard
+  const TECHS = ['cpu', 'gpu', 'ecr'], niveauMarche = (S) => Math.max(0, (S.mois - 13) / 10), niveauNous = (S, p) => (S.rd && S.rd.su['c_' + p]) || 0;
+  const avanceTech = (S, m) => { const P = TECHS.filter((p) => modele(m).p[p] > 0); return P.reduce((s, p) => s + Math.max(-2.5, Math.min(1.5, niveauNous(S, p) - niveauMarche(S))), 0) / P.length; };
+  const prixTech = (S, m) => (S.coop ? 1 : Math.max(0.68, Math.min(1.18, 1 + avanceTech(S, m) * (avanceTech(S, m) > 0 ? 0.12 : 0.15))));
+  const faible = (S, m) => TECHS.filter((p) => modele(m).p[p] > 0).sort((a, b) => niveauNous(S, a) - niveauNous(S, b))[0]; // le composant à améliorer en premier
   const niv = (S) => NIVEAUX.find((n) => n.id === S.niveau) || NIVEAUX[1], vide = () => Object.fromEntries(MODELES.map((m) => [m.id, 0]));
 
   const rnd = (S) => { // mulberry32, graine rangée dans l'état
@@ -185,7 +197,7 @@
   const r100 = (n) => Math.round(n / 100) * 100;
   const part = (id) => PARTS.find((p) => p.id === id);
   const mod = (S, id) => (S.news.m && S.news.m[id]) || 1;
-  const tarif = (S, id) => part(id).base * mod(S, id);
+  const tarif = (S, id) => part(id).base * mod(S, id) * (S.coop ? 1 : 1 + 0.55 * Math.max(0, Math.min(0.6, emprise(S) - 0.15))); // acheter pour tout le pays fait monter les prix
 
   const agentsNeufs = () => ({ achat: { on: false, max: 100, budget: 80, gros: true }, usine: { on: false, mode: 'demande', quotas: vide(), cad: 'norm' }, vente: { on: false, marge: 5, contrats: true, pub: false } }), iaNeuve = () => ({ serv: { ia: 0, ia2: 0 }, garde: { ia: 0, ia2: 0 }, val: 0, train: null, mods: [], neuf: null });
   function creer(nom, seed, niveau, coop) {
@@ -222,7 +234,7 @@
   function mouvement(S, cle, n) { S.cash += n; S.livre[cle] = (S.livre[cle] || 0) + n; }
 
   // --- Personnel
-  const masse = (S) => JOBS.reduce((t, j) => t + (S.staff[j.id] || 0) * salaire(S, j), 0);
+  const masse = (S) => Math.round(JOBS.reduce((t, j) => t + (S.staff[j.id] || 0) * salaire(S, j), 0) * (S.primes > S.mois ? 1.1 : 1));
   const stockage = (S) => (S.ameli.depot ? 0 : totalPC(S) * STOCKAGE), loyerLocaux = (S, n = S.locaux) => Math.round((n < 2 ? 3500 : LOYER + (n - 2) * LOYER_PLATEAU) * echE(S));
   const loyer = (S) => (S.coop ? Math.round(LOYER * echE(S) + Math.max(0, S.staff.o * parOuvrier(S) - 6 * echU(S)) * LOYER_LOT * (echE(S) / echU(S))) : loyerLocaux(S)) + stockage(S);
   // Locaux (solo) : chaque plateau offre 5 postes. On loue ou on rend des plateaux quand on veut, en début de mois
@@ -257,7 +269,7 @@
   function projets(S) { // le prochain niveau de chaque piste
     const su = S.rd.su, o = (x) => { const n = su[x.id] || 0; return { ...x, n, fait: Math.min(x.pts, S.rd.pts[x.id] || 0), fini: n >= x.max, bloque: x.req && (su[x.req[0]] || 0) < x.req[1] ? x.req : null }; };
     const M = RD_MODELES.map((m) => o({ id: 'm_' + m.id, cat: 'modeles', m: m.id, nom: modele(m.id).nom, txt: modele(m.id).txt, pts: m.pts, max: 1, req: m.req, riv: m.riv }));
-    const P = Object.keys(PUCES).map((k) => { const n = Math.min(4, su['c_' + k] || 0); return o({ id: 'c_' + k, cat: 'puces', p: k, nom: `${PUCES[k].nom} ${ROMAIN[n]}`, txt: `Vos ${k === 'gpu' ? 'ordinateurs à carte graphique' : 'ordinateurs'} se vendent 3 % plus cher, et vous obtenez une licence à louer`, pts: PTS_PUCE[n], max: 5, riv: 9 * (n + 1) }); });
+    const P = Object.keys(PUCES).map((k) => { const n = Math.min(PTS_PUCE.length - 1, su['c_' + k] || 0), rat = niveauMarche(S) >= n + 1; return o({ id: 'c_' + k, cat: 'puces', p: k, nom: `${PUCES[k].nom} ${ROMAIN[n]}`, txt: rat ? 'Rattrapage : le marché l’a déjà, donc moitié moins de recherche' : `Nouvelle génération : vos ${k === 'gpu' ? 'PC à carte graphique' : k === 'ecr' ? 'PC à écran' : 'ordinateurs'} prennent de l’avance, et vous obtenez une licence`, pts: Math.round(PTS_PUCE[n] * (rat ? 0.5 : 1)), max: PTS_PUCE.length, riv: 13 + 10 * (n + 1) }); });
     const A = AMELIS.map((a) => { const n = Math.min(a.niv.length - 1, su[a.id] || 0); return o({ id: a.id, cat: a.cat || 'machines', req: a.req, nom: nomA(a, n), txt: a.niv[n].txt, pts: a.niv[n].pts, max: a.niv.length }); });
     return [...M, ...P, ...A];
   }
@@ -276,14 +288,14 @@
     S.rd.perdus = reste;
   }
   // --- Licences : une puce trouvée se loue à son fabricant. Plus on est en avance sur les concurrents, plus elle vaut cher
-  const ventesFab = (S, p) => { const lots = S.rivaux.reduce((t, r) => t + r.cap, 0) + capacite(S); return Math.round(lots * tarif(S, p) * 5); }; // ventes mondiales du fabricant ce mois-ci
+  const ventesFab = (S, p) => { const lots = S.rivaux.reduce((t, r) => t + r.cap, 0) + Math.min(((S.sta && S.sta.capacite || []).slice(-1)[0] || 60) / 10, marchePC(S) * 0.5); /* capacité du mois passé : embaucher une heure ne gonfle pas une licence */ return Math.round(lots * tarif(S, p) * 5); }; // ventes mondiales du fabricant ce mois-ci
   const tauxLic = (S, l) => Math.round(Math.max(1, Math.min(7, 4 + (l.riv - S.mois) * 0.25)) * 10) / 10;
   const royaltie = (S, l) => Math.round((ventesFab(S, l.p) * (l.pct || tauxLic(S, l))) / 100), forfait = (S, l) => deux(royaltie(S, l) * 8);
   function licencier2(S, k, mode) {
     const l = S.licences[k]; if (!l || l.mode || !ouverte(S) || !['royalties', 'forfait', 'exclu'].includes(mode)) return false;
     l.pct = tauxLic(S, l); if (mode === 'forfait') { const n = forfait(S, l); mouvement(S, 'royalties', n); l.gagne = n; l.reste = 0; } else l.reste = DUREE_LIC; l.mode = mode; return true;
   }
-  const bonusPuces = (S, m) => { if (S.coop) return 1; const su = S.rd.su, g = modele(m).p.gpu > 0, ex = (p) => (S.licences.some((l) => l.p === p && l.mode === 'exclu' && l.reste > 0) ? 0.08 : 0); return 1 + 0.03 * (su.c_cpu || 0) + ex('cpu') + (g ? 0.03 * (su.c_gpu || 0) + ex('gpu') : 0); };
+  const bonusPuces = (S, m) => { if (S.coop) return 1; const g = modele(m).p.gpu > 0, ex = (p) => (S.licences.some((l) => l.p === p && l.mode === 'exclu' && l.reste > 0) ? 0.08 : 0); return 1 + ex('cpu') + (g ? ex('gpu') : 0) + (modele(m).p.ecr ? ex('ecr') : 0); };
   const primeur = (S, m) => { const x = !S.coop && RD_MODELES.find((y) => y.id === m); return x && S.mois < x.riv ? 1.1 : 1; }; // premier sur le marché : +10 %
 
   // Changer de palier : moins de monde, mais chacun produit, vend et encaisse beaucoup plus
@@ -319,12 +331,12 @@
   const portefeuille = (S) => Math.round(cotes(S).reduce((s, x) => s + (S.titres[x.id] || 0) * cours(S, x.id), 0));
   // Détenir des parts d'un fournisseur ou d'un client donne un avantage dès 25 %, doublé à 50 %
   const avantage = (S, id) => { const n = (S.titres || {})[id] || 0; return S.coop ? 0 : n >= 500 ? 2 : n >= 250 ? 1 : 0; };
-  const remiseP = (S, p) => remise(S) * (1 - 0.03 * S.rivaux.filter((v) => v.filiale && v.fi && v.fi.pieces).length) * (1 - 0.06 * avantage(S, 'f_' + p));
+  const remiseP = (S, p) => remise(S) * (S.pacte && S.pacte.fin > S.mois ? 0.94 : 1) * (1 - 0.03 * S.rivaux.filter((v) => v.filiale && v.fi && v.fi.pieces).length) * (1 - 0.06 * avantage(S, 'f_' + p));
 
   // --- Pourquoi un cours bouge : valeur réelle de l'activité, actualité, et une petite part de hasard
   const taille0 = PARTS.reduce((s, p) => s + 30 * p.base, 0), echMarche = (S) => PARTS.reduce((s, p) => s + S.flux[p.id], 0) / taille0;
   // Chaque entreprise a ses bonnes et ses mauvaises périodes : un cycle de 9 à 16 mois autour de sa valeur
-  const cycle = (S, id, m = S.mois) => { const k = TITRES.findIndex((x) => x.id === id); return S.coop ? 1 : 1 + (irival(id) >= 0 ? 0.18 : 0.3) * Math.sin(((m + k * 3.7) * 6.283) / (9 + ((k * 5) % 8))); };
+  const cycle = (S, id, m = S.mois) => { const k = TITRES.findIndex((x) => x.id === id); return S.coop ? 1 : 1 + (irival(id) >= 0 ? 0.18 : id === 'g_film' ? 0.4 : id === 'g_tel' ? 0.14 : 0.3) * Math.sin(((m + k * 3.7) * 6.283) / (9 + ((k * 5) % 8))); };
   // Annonces du mois : publiées dans la presse, elles agissent sur le cours à la fin du mois. Une rumeur se trompe 4 fois sur 10
   const ANNONCES = {
     h: ['décroche la commande d’un ministère', 'recrute l’ingénieure la plus en vue du secteur', 'fait la une du journal de 20 heures', 'annonce des bénéfices records', 'signe avec une chaîne de supermarchés', 'ouvre un site flambant neuf'],
@@ -337,11 +349,11 @@
     { nom: 'Petit porteur', but: 'Possédez 5 % d’une entreprise', ok: (S) => Object.values(S.titres).some((n) => n >= 50) || filiales(S) > 0, mois: 5, quoi: 'Les fournisseurs, et le pourquoi des cours', x: 'Une bonne nouvelle sur une action déjà trop chère ne fait presque rien. Regardez les raisons avant d’acheter.' },
     { nom: 'Actionnaire', but: 'Possédez 10 % d’une entreprise', ok: (S) => S.mois >= 4 && (Object.values(S.titres).some((n) => n >= 100) || filiales(S) > 0), mois: 9, quoi: 'Les clients, les rumeurs et les analystes', x: 'Fini les flèches : à vous de juger si une nouvelle est bonne. Une rumeur est fausse 4 fois sur 10.' },
     { nom: 'Investisseur', but: 'Embauchez un analyste', ok: (S) => S.mois >= 7 && S.staff.f > 0, mois: 14, quoi: 'Le climat du marché, les krachs et les prêts', x: 'Le marché s’emballe, puis s’effondre. Les signes sont dans la presse, mais certains sont trompeurs.' },
-    { nom: 'Magnat', but: 'Rachetez une entreprise, ou prêtez de l’argent par une obligation', ok: (S) => S.mois >= 10 && (filiales(S) > 0 || S.oblig.length > 0), mois: 20, quoi: 'Vos propres obligations et les ordres automatiques', x: 'Empruntez au public pour viser plus gros, et laissez des ordres surveiller vos actions.' },
+    { nom: 'Magnat', but: 'Rachetez une entreprise, ou prêtez de l’argent par une obligation', ok: (S) => S.mois >= 10 && (filiales(S) > 0 || S.oblig.length > 0), mois: 20, quoi: 'Trois géants, vos propres obligations et les ordres automatiques', x: 'Empruntez au public pour viser plus gros, et laissez des ordres surveiller vos actions.' },
   ];
   function rang(S) { if (S.coop) return 5; if (!S.bl) { S.bl = 1; if (S.mois > 2) while (S.bl < 5 && (RANGS[S.bl].ok(S) || S.mois >= RANGS[S.bl].mois)) S.bl++; if (S.emises.length) S.bl = 5; else if (S.oblig.length) S.bl = Math.max(S.bl, 4); } return S.bl; }
   function monterRang(S) { const n = rang(S); S.bNeuf = 0; if (n < 5 && (RANGS[n].ok(S) || S.mois >= RANGS[n].mois)) { S.bl = n + 1; S.bNeuf = S.bl; chroniquer(S, `Bourse : rang ${RANGS[n].nom}`); return true; } return false; }
-  const visible = (S, x) => irival(x.id) >= 0 || rang(S) >= (x.p ? 2 : 3) || (S.titres[x.id] || 0) > 0, cotesVues = (S) => cotes(S).filter((x) => visible(S, x));
+  const visible = (S, x) => irival(x.id) >= 0 || rang(S) >= (x.id[0] === 'g' ? 5 : x.p ? 2 : 3) || (S.titres[x.id] || 0) > 0, cotesVues = (S) => cotes(S).filter((x) => visible(S, x));
   const durete = (S) => ({ stage: 0.7, patron: 1, requin: 1.2, legende: 1.45 }[S.niveau] || 1);
   const bruit = (S, id, k) => { const h = Math.sin(S.mois * 12.9898 + k * 4.1 + id.charCodeAt(0) * 78.233 + id.charCodeAt(id.length - 1) * 37.719 + id.charCodeAt(Math.min(2, id.length - 1)) * 9.17) * 43758.5453; return h - Math.floor(h) - 0.5; }; // stable pendant tout le mois
   function estimer(S, id) { // les analystes donnent une fourchette, pas un prix
@@ -358,7 +370,7 @@
     krach: ['Panique : tout le monde vend, personne n’achète.', 'Les courtiers ne répondent plus au téléphone.'],
     reprise: ['Les plus courageux rachètent à bas prix.', 'Le pire semble passé. Les bonnes affaires ne dureront pas.'],
   };
-  const climat = (S) => S.clim || (S.clim = { p: 'calme', reste: 9, signe: 0, dernier: 0 }), sensible = (id) => (id === 'c_labo' ? 1.45 : id === 'c_data' ? 1.2 : id === 'c_hyper' ? 0.75 : id.startsWith('f_') ? 1.05 : 0.9);
+  const climat = (S) => S.clim || (S.clim = { p: 'calme', reste: 9, signe: 0, dernier: 0 }), sensible = (id) => (id === 'c_labo' ? 1.45 : id === 'g_soft' ? 1.25 : id === 'g_tel' ? 0.6 :  id === 'c_data' ? 1.2 : id === 'c_hyper' ? 0.75 : id.startsWith('f_') ? 1.05 : id === 'r0' ? 1.25 : id === 'r2' ? 0.5 : 0.95); // Nova est fragile, Dupond encaisse
   const TROMPEUR = ['Une rumeur de krach circule à la cantine.', 'Un célèbre investisseur aurait vendu sa maison. Ou pas.', 'Les volumes baissent. Les experts ne sont pas d’accord.'];
   const signe = (S) => { const c = climat(S), L = SIGNES[c.p]; return (c.p === 'calme' || c.p === 'euphorie') && bruit(S, 'marche', c.signe) > 0.5 - 0.16 * durete(S) ? TROMPEUR[c.signe % 3] : L[c.signe % L.length]; }; // certains signes ne veulent rien dire
   function majClimat(S) { // fin de mois : renvoie [cause, effet] commun à tous les titres
@@ -379,6 +391,7 @@
     const x = titre(id), i = irival(id);
     if (i >= 0 && !S.coop) return (S.va && S.va[id]) || valeurRivale(S, i);
     if (i >= 0) return (S.coop ? S.rivaux[i].cap : 8 * (S.rivaux[i].cap / 8) ** 0.68) * (i === 3 ? 42 : 30) * (1 + S.mois * 0.015) * (1 + filiales(S) * 0.12);
+    if (id[0] === 'g') return x.c * ({ g_soft: 1.045, g_tel: 1.03, g_film: 1.038 }[id]) ** Math.min(60, S.mois);
     if (x.p) return (S.flux[x.p] / (30 * part(x.p).base)) ** 0.42 * x.c * (1 + 0.1 * S.licences.filter((l) => l.p === x.p && l.mode && l.mode !== 'exclu' && l.reste > 0).length);
     return x.c * echMarche(S) ** 0.36 * (id === 'c_labo' ? 1 + Math.min(1.5, Math.max(0, S.mois - 8) * 0.05) : id === 'c_data' ? 1 + Math.min(0.8, Math.max(0, S.mois - 4) * 0.03) : 1);
   }
@@ -387,7 +400,7 @@
     add(e > 0 ? 'Son activité vaut plus que son prix' : 'Son prix dépasse son activité', Math.max(-0.12, Math.min(0.09, e * 0.14)));
     if (i >= 0) { const v = S.rivaux[i], k = v.pris ? (v.pris / v.cap - 0.8) * 0.15 : 0; add(k > 0 ? 'Son usine tourne à plein' : 'Son usine manque de pièces', k); add((N.dem || 1) > 1 ? 'Le marché est porteur' : 'Les acheteurs se font rares', ((N.dem || 1) - 1) * 0.1); }
     else if (x.p) { const m = (N.m && N.m[x.p]) || 1; add(m > 1 ? 'Ses prix de vente grimpent' : 'Il doit casser ses prix', (m - 1) * 0.34); const a = S.lotsAch[x.p] || 0, g = besoinMoyen(S, x.p); if (g && a > g * 1.3) add('Vous lui achetez beaucoup', Math.min(0.05, (a / g - 1) * 0.04)); }
-    else { const w = x.w.reduce((s, m) => s * ((N.w && N.w[m]) || 1), 1); add(w > 1 ? 'Son secteur est en plein boom' : 'Son secteur ralentit', Math.max(-0.14, Math.min(0.17, (w - 1) * 0.13))); if (id === 'c_hyper') add((N.dem || 1) > 1 ? 'Les ménages dépensent' : 'Les ménages se serrent la ceinture', ((N.dem || 1) - 1) * 0.2); const v = (S.parClient[x.b] || 0) / Math.max(1, S.ca || 1); if (v > 0.12) add('Il s’équipe chez vous', Math.min(0.05, v * 0.12)); }
+    else { const w = (x.w || []).reduce((s, m) => s * ((N.w && N.w[m]) || 1), 1); add(w > 1 ? 'Son secteur est en plein boom' : 'Son secteur ralentit', Math.max(-0.14, Math.min(0.17, (w - 1) * 0.13))); if (id === 'c_hyper') add((N.dem || 1) > 1 ? 'Les ménages dépensent' : 'Les ménages se serrent la ceinture', ((N.dem || 1) - 1) * 0.2); const v = (S.parClient[x.b] || 0) / Math.max(1, S.ca || 1); if (v > 0.12) add('Il s’équipe chez vous', Math.min(0.05, v * 0.12)); }
     (S.annonces || []).forEach((a) => { if (a.id === id) { const k = reaction(S, id, a.d); L.push([k < 0.35 ? (a.d > 0 ? 'Bonne nouvelle, mais déjà dans le prix' : 'Mauvaise nouvelle, mais déjà dans le prix') : `${x.nom} ${a.t}${a.sur ? '' : ' (rumeur)'}`, a.d * k * (a.sur ? 0.65 : 0.18), a, k]); } });
     return L;
   }
@@ -397,7 +410,9 @@
     const n = S.staff.f || 0; if (!n) return null; const b = bruit(S, id, 1) * ((0.62 * durete(S)) / (1 + n)), d = attendu(S, id) + b;
     return { d, fiable: Math.round(Math.min(85, 62 - 8 * durete(S) + 6 * n)), avis: d > 0.05 ? 'Forte hausse probable' : d > 0.012 ? 'Hausse probable' : d < -0.05 ? 'Forte baisse probable' : d < -0.012 ? 'Baisse probable' : 'Peu de changement' };
   }
+  function installerGeants(S) { if (S.coop) return; TITRES.forEach((x) => { if (x.id[0] === 'g' && !S.cours[x.id]) { const c = arr(fonda(S, x.id)); S.cours[x.id] = [0.95, 0.97, 0.99, 1].map((k) => arr(c * k)); } }); }
   function majCours(S) { // fin de mois
+    installerGeants(S);
     const marche = S.coop ? null : majClimat(S); if (!S.coop) majValeurs(S);
     PARTS.forEach((p) => { const lots = S.rivaux.reduce((s, r) => s + r.pris, 0) + (S.lotsAch[p.id] || 0); S.flux[p.id] = Math.round(0.72 * S.flux[p.id] + 0.28 * Math.max(5 * p.base, lots * tarif(S, p.id))); });
     cotes(S).forEach((x) => {
@@ -445,7 +460,7 @@
 
   // --- Statistiques : une ligne par mois et par donnée, et une chronique des événements
   function noter(S) {
-    const a = {}, L = S.livre, tot = Math.max(1, S.vendus); Object.assign(a, { mois: S.mois, caisse: S.cash, valeur: valeur(S), ca: Math.round(S.ca), resultat: S.resultat, marge: S.ca ? Math.round((S.resultat / S.ca) * 1000) / 10 : 0, pcs: S.vendus * 10, produits: S.produit ? S.produit.n * 10 : 0, stock: totalPC(S) * 10, capacite: capacite(S) * 10, demande: Math.round(lotsDemandes(S) * 10), part: Math.round(S.parts[0] * 10) / 10, groupe: Math.round(partGroupe(S) * 10) / 10, effectif: effectif(S), salaires: -L.salaires, loyer: -L.loyer, achats: -L.achats, qualite: Math.round(S.q * 1000) / 10, prixMoyen: S.vendus ? Math.round(S.ca / tot / 10) : 0, coutMoyen: S.vendus ? Math.round(S.coutVendus / tot / 10) : 0, actions: portefeuille(S), dividendes: L.dividendes || 0, filiales: L.filiale || 0, licences: L.royalties || 0, coupons: L.coupons || 0, dette: dette(S), recherche: pointsRD(S), iaRev: L.ia || 0, calcul: calcul(S) });
+    const a = {}, L = S.livre, tot = Math.max(1, S.vendus); Object.assign(a, { mois: S.mois, caisse: S.cash, valeur: valeur(S), ca: Math.round(S.ca), resultat: S.resultat, marge: S.ca ? Math.round((S.resultat / S.ca) * 1000) / 10 : 0, pcs: S.vendus * 10, produits: S.produit ? S.produit.n * 10 : 0, stock: totalPC(S) * 10, capacite: capacite(S) * 10, demande: Math.round(lotsDemandes(S) * 10), part: Math.round(S.parts[0] * 10) / 10, groupe: Math.round(partGroupe(S) * 10) / 10, effectif: effectif(S), salaires: -L.salaires, loyer: -L.loyer, achats: -L.achats, qualite: Math.round(S.q * 1000) / 10, prixMoyen: S.vendus ? Math.round(S.ca / tot / 10) : 0, coutMoyen: S.vendus ? Math.round(S.coutVendus / tot / 10) : 0, actions: portefeuille(S), dividendes: L.dividendes || 0, filiales: L.filiale || 0, licences: L.royalties || 0, coupons: L.coupons || 0, dette: dette(S), recherche: pointsRD(S), emprise: Math.round(emprise(S) * 1000) / 10, tech: Math.round((dispo(S).reduce((s, m) => s + prixTech(S, m.id), 0) / dispo(S).length) * 100), titan: S.raid ? S.raid.pct : 0, iaRev: L.ia || 0, calcul: calcul(S) });
     PARTS.forEach((p) => { a['p_' + p.id] = Math.round(tarif(S, p.id) / 10); }); MODELES.forEach((m) => { a['v_' + m.id] = S.vm[m.id] * 10; }); cotes(S).forEach((x) => { a['k_' + x.id] = cours(S, x.id); });
     const n = (S.sta.mois || []).length; for (const k in a) { S.sta[k] = S.sta[k] || Array(n).fill(null); S.sta[k].push(a[k] || 0); } for (const k in S.sta) { while (S.sta[k].length < n + 1) S.sta[k].push(null); if (S.sta[k].length > 72) S.sta[k].shift(); }
     if (S.news.t && S.news.t !== 'Un mois sans histoire') S.chron.push([S.mois, S.news.t, 1]);
@@ -455,7 +470,7 @@
 
   // Prix garanti : moyenne des trois derniers mois, il ne bouge donc pas pendant qu'on achète
   const moyenne3 = (S, id) => { const h = S.cours[id].slice(-4, -1); return h.reduce((a, b) => a + b, 0) / h.length; };
-  const defense = (S, i) => Math.max(1, (S.rivaux[i].cap / 8) ** 0.38); // une grosse société se défend : ses actionnaires demandent une prime plus forte
+  const defense = (S, i) => Math.max(1, (S.rivaux[i].cap / 8) ** 0.52) * (S.pacte && S.pacte.fin > S.mois && i === 2 ? 1.5 : 1) * (i === 2 ? 1.15 : 1); // une grosse société se défend : ses actionnaires demandent une prime plus forte
   const prixOPA = (S, i) => Math.round((CAPITAL - (S.titres['r' + i] || 0)) * moyenne3(S, 'r' + i) * PRIME * niv(S).opa * (S.coop ? 1 : defense(S, i)));
   const peutOPA = (S, i) => !S.rivaux[i].filiale && (S.titres['r' + i] || 0) >= CAPITAL * SEUIL;
   function lancerOPA(S, i) {
@@ -463,6 +478,54 @@
     mouvement(S, 'opa', -p); S.rivaux[i].filiale = S.mois; S.titres['r' + i] = 0; S.achatTitres['r' + i] = 0; S.rivaux[i].agro = 0.8; S.rivaux[i].fi = fiNeuve(); delete S.ordres[`r${i}`]; chroniquer(S, `Rachat de ${S.rivaux[i].nom}`);
     S.rivaux.forEach((r, k) => { if (!r.filiale) { r.agro = Math.min(1.25, r.agro + 0.04); r.cap++; const h = S.cours['r' + k]; h[h.length - 1] = arr(h[h.length - 1] * 1.1); } }); return true;
   }
+  // --- Les rivaux ont du caractère. Une « affaire » au plus par mois, présentée en début de mois ; sans réponse, c'est l'option « rien »
+  const CARACTERE = [
+    { t: 'Casseur de prix', x: 'Brade sans prévenir pour vous voler des clients. Son action est nerveuse.' },
+    { t: 'Débaucheur', x: 'Propose des ponts d’or à vos meilleurs éléments.' },
+    { t: 'Prudent et solide', x: 'Aime les accords. Son action résiste aux krachs, mais il se vend cher.' },
+    { t: 'Prédateur', x: 'Ne veut pas vous battre : il veut vous racheter.' },
+  ];
+  const libre2 = (S, i) => S.rivaux[i] && !S.rivaux[i].filiale, jobS = (S, id) => salaire(S, JOBS.find((j) => j.id === id)), libreMax = (S) => Math.max(0, S.cash);
+  const part1 = (S) => deux(Math.max(20000 * echE(S), valeur(S)) * 0.0125); // prix de 1 % de notre propre société
+  function tirerAffaire(S) {
+    S.affaire = null; S.guerre = null; if (S.pacte && S.pacte.fin <= S.mois) S.pacte = null; const R = S.raid, d = durete(S);
+    if (R && !libre2(S, 3)) { S.raid = null; S.calmeRaid = S.mois + 12; } // Titan est à nous : l'attaque s'arrête
+    else if (R) { // il ramasse nos actions chaque mois, plus vite pendant un krach ou si l'on perd de l'argent
+      R.pct = Math.min(50, Math.round((R.pct + between(S, 2.5, 5) * d * (climat(S).p === 'krach' ? 1.7 : 1) * (S.resultat < 0 ? 1.4 : 1)) * 10) / 10); S.affaire = { k: 'raid', r: 3 }; return;
+    }
+    if (S.mois < 4) return;
+    const L = []; if (libre2(S, 3) && S.mois >= 12 && S.mois > (S.calmeRaid || 0) && S.rivaux.length > 3 && valeur(S) > 0) L.push(['attaque', 0.16 * d]);
+    if (libre2(S, 0) && S.parts && S.parts[0] > 12 && S.derA !== 'guerre') L.push(['guerre', 0.24 * d]); const cib = ['r', 'f', 'x', 'c'].filter((j) => (S.staff[j] || 0) >= 2); if (libre2(S, 1) && cib.length && S.mois >= 5 && S.derA !== 'debauche') L.push(['debauche', 0.22 * d]);
+    if (libre2(S, 2) && !S.pacte && S.mois >= 5 && S.derA !== 'pacte') L.push(['pacte', 0.12]); if (libre2(S, 2) && capacite(S) && S.derA !== 'lot') L.push(['lot', 0.12]);
+    let x = rnd(S); for (const [k, p] of L) { if ((x -= p) > 0) continue;
+      S.derA = k;
+      if (k === 'attaque') { S.raid = { pct: Math.round(between(S, 4, 8) * 10) / 10, debut: S.mois }; S.affaire = { k: 'raid', r: 3, neuf: true }; chroniquer(S, 'Titan achète vos actions'); }
+      if (k === 'guerre') { const V = dispo(S).slice().sort((a, b) => (S.vmA && S.vmA[b.id] || 0) - (S.vmA && S.vmA[a.id] || 0)), m = V[int(S, 0, Math.min(1, V.length - 1))].id; S.affaire = { k, r: 0, m }; S.guerre = { m, prix: 1, dem: 0.5 }; }
+      if (k === 'debauche') S.affaire = { k, r: 1, j: cib[int(S, 0, cib.length - 1)] };
+      if (k === 'pacte') S.affaire = { k, r: 2 };
+      if (k === 'lot') { const p = PARTS[int(S, 0, 3)].id, n = Math.max(2, Math.round(besoin(S, p) * between(S, 0.4, 0.8))); S.affaire = { k, r: 2, p, n, pu: r100(tarif(S, p) * between(S, 0.78, 0.92)) }; }
+      return;
+    }
+  }
+  function affaire(S) { // le texte et les choix, calculés à l'affichage
+    const a = S.affaire; if (!a || S.coop) return null; const nom = S.rivaux[a.r].nom, O = [], o = (k, l, x, cout = 0) => O.push({ k, l, x, cout, ok: S.phase === 'embauche' && S.cash >= cout });
+    if (a.k === 'guerre') { const m = { bureau: 'PC Bureau', famille: 'PC Famille', gamer: 'PC Gamer', serveur: 'serveurs', ia: 'serveurs IA', ia2: 'serveurs IA Turbo', portable: 'portables', station: 'stations pro' }[a.m], c = deux(9000 * echE(S)); o('aligner', 'S’aligner', `Vous baissez ce modèle de 14 %, mais les clients restent`); o('pub', 'Se moquer de lui dans la presse', 'Une chance sur deux de garder les clients au prix fort', c); o('rien', 'Tenir nos prix', 'Deux fois moins de demande sur ce modèle : produisez autre chose'); return { t: `${nom} brade ses ${m}`, x: `« Tout doit disparaître ! » Ses prix sont intenables, mais vos clients regardent ailleurs ce mois-ci.`, O }; }
+    if (a.k === 'debauche') { const j = JOBS.find((y) => y.id === a.j), s = jobS(S, a.j); o('garder', 'Le retenir avec une prime', 'Il reste, et il est content', s * 3); o('riposte', 'Débaucher chez eux', 'Une chance sur deux d’en gagner un, sinon vous perdez le vôtre', s * 2); o('rien', 'Le laisser partir', `Un ${j.un} de moins`); return { t: `${nom} drague votre ${j.un}`, x: 'Voiture de fonction, cantine gratuite, et un bureau avec une plante. Il hésite.', O }; }
+    if (a.k === 'pacte') { o('oui', 'Signer le pacte', 'Pièces 6 % moins chères pendant 6 mois. En échange, le racheter coûtera 50 % plus cher'); o('rien', 'Rester libres', 'Pas d’accord, pas d’engagement'); return { t: `${nom} propose d’acheter les pièces ensemble`, x: '« À deux, on paie moins. Mais entre alliés, on ne se rachète pas. » Il a apporté des biscuits.', O }; }
+    if (a.k === 'lot') { const c = a.n * a.pu; o('oui', `Acheter ${fr(a.n * 10)} pièces`, `${Math.round((1 - a.pu / tarif(S, a.p)) * 100)} % sous le cours du jour`, c); o('rien', 'Non merci', 'Vous verrez aux enchères'); return { t: `${nom} vide son entrepôt`, x: `Il a trop de ${part(a.p).nom.toLowerCase()} et cherche un acheteur discret, tout de suite.`, O }; }
+    const R = S.raid, u = part1(S), q = Math.min(10, R.pct); o('rachat', `Racheter ${String(q).replace('.', ',')} % à prix d’or`, 'Sûr, mais cher', Math.round(u * q)); o('presse', 'Crier au scandale dans la presse', 'Une chance sur deux : il recule de 7 %. Sinon, votre image en souffre', deux(15000 * echE(S))); o('pilule', 'Distribuer des actions aux salariés', 'Il recule de 5 %, mais vos salaires coûtent 10 % de plus pendant 6 mois'); o('rien', 'Laisser faire', R.pct >= 25 ? 'Dangereux : à 50 %, tout est à lui' : 'Il continuera d’acheter');
+    return { t: a.neuf ? `${nom} achète vos actions en secret` : `${nom} possède ${String(R.pct).replace('.', ',')} % de votre société`, x: a.neuf ? 'Un avocat américain sonne à la porte. « Votre petite affaire nous plaît beaucoup. » À 50 %, il prend votre place.' : R.pct >= 25 ? 'Il réclame un siège au conseil, et touche sa part de vos bénéfices. Le temps presse.' : 'Il touche déjà sa part de vos bénéfices, et il en veut plus.', O, pct: R.pct };
+  }
+  function repondreAffaire(S, k) { // renvoie { ok, m }
+    const A = affaire(S), a = S.affaire, o = A && A.O.find((y) => y.k === k); if (!o || !o.ok) return null; if (o.cout && k !== 'oui') mouvement(S, 'divers', -o.cout); const g = S.guerre; let ok = true, m = ''; S.affaire = null;
+    if (a.k === 'guerre') { if (k === 'aligner') { g.prix = 0.86; g.dem = 1.15; m = 'Vous vous alignez : les clients restent.'; } else if (k === 'pub') { ok = rnd(S) < 0.5; if (ok) { S.guerre = null; S.image = Math.max(S.image, 1); m = 'Tout le monde rit, et les clients reviennent chez vous.'; } else m = 'La blague tombe à plat. Les clients vont chez lui.'; } else m = 'Vous tenez bon. Ce modèle se vendra mal ce mois-ci.'; }
+    if (a.k === 'debauche') { if (k === 'garder') m = 'Il reste. Et il a demandé une plante, lui aussi.'; else if (k === 'riposte') { ok = rnd(S) < 0.5; if (ok && effectif(S) < places(S)) { S.staff[a.j]++; m = 'Joli coup : c’est leur recrue qui arrive chez vous.'; } else if (ok) m = 'Il reste, mais vos locaux sont pleins pour la recrue.'; else { S.staff[a.j]--; m = 'Raté : il part, avec ses contacts.'; } } else { S.staff[a.j]--; m = 'Il vide son tiroir et emporte l’agrafeuse.'; } }
+    if (a.k === 'pacte') { if (k === 'oui') { S.pacte = { fin: S.mois + 6 }; S.rivaux[2].cap = Math.round(S.rivaux[2].cap * 1.08); m = 'Marché conclu, autour d’un café.'; } else m = 'Il remballe ses biscuits.'; }
+    if (a.k === 'lot') { if (k === 'oui') { mouvement(S, 'achats', -a.n * a.pu); S.stock[a.p] += a.n; S.val[a.p] += a.n * a.pu; m = 'Livré dans la nuit, sans un bruit.'; } else m = 'Tant pis pour lui.'; }
+    if (a.k === 'raid') { const R = S.raid; let b = 0; if (k === 'rachat') { b = Math.min(10, R.pct); m = 'Vos actions reviennent à la maison.'; } else if (k === 'presse') { ok = rnd(S) < 0.5; if (ok) { b = 7; m = 'Le ministre s’en mêle. Titan recule.'; } else { S.image = 0; m = 'L’affaire vous éclabousse. Titan sourit.'; } } else if (k === 'pilule') { b = 5; S.primes = S.mois + 6; m = 'Les salariés défendent leur boîte. Les fiches de paie gonflent.'; } else m = 'Vous ne répondez pas. Lui non plus.'; R.pct = Math.round(Math.max(0, R.pct - b) * 10) / 10; if (R.pct <= 0) { S.raid = null; S.calmeRaid = S.mois + 10; S.stats.raids = (S.stats.raids || 0) + 1; m = 'Titan jette l’éponge. Votre société est à vous, rien qu’à vous.'; chroniquer(S, 'Titan renonce à vous racheter'); } }
+    return { ok, m };
+  }
+
   // --- Filiales : dividende demandé, spécialité, prêt, pièces et puces partagées, ouverture du capital
   const fiNeuve = () => ({ div: 12, spe: '', pret: 0, reste: 0, puces: false, pieces: false, ouvert: 0 }), fi = (v) => v.fi || { div: 12, spe: '', pret: 0, puces: false, pieces: false, ouvert: 0 };
   const maFiliale = (S, i) => (S.coop || !ouverte(S) || !S.rivaux[i] || !S.rivaux[i].filiale ? null : (S.rivaux[i].fi = S.rivaux[i].fi || fiNeuve()));
@@ -470,7 +533,7 @@
   const montantPret = (S, i) => deux(S.rivaux[i].cap * 13700 * 0.6);
   function preterFiliale(S, i) { const f = maFiliale(S, i), n = f && montantPret(S, i); if (!f || f.pret || S.cash < n) return false; mouvement(S, 'oblig', -n); f.pret = n; f.reste = 12; S.rivaux[i].cap = Math.round(S.rivaux[i].cap * 1.2); return true; }
   const prixFiliale = (S, i) => Math.round(cours(S, 'r' + i) * CAPITAL * (1 - fi(S.rivaux[i]).ouvert / 100));
-  function ouvrirCapital(S, i) { const f = maFiliale(S, i); if (!f || f.ouvert >= 45) return false; mouvement(S, 'opa', Math.round(cours(S, 'r' + i) * CAPITAL * 0.15)); f.ouvert += 15; return true; }
+  function ouvrirCapital(S, i) { const f = maFiliale(S, i); if (!f || f.ouvert >= 45 || S.mois - S.rivaux[i].filiale < 6) return false; mouvement(S, 'opa', Math.round(cours(S, 'r' + i) * CAPITAL * 0.15 * 0.85)); f.ouvert += 15; return true; }
   function vendreFiliale(S, i) { const f = maFiliale(S, i); if (!f) return false; mouvement(S, 'opa', prixFiliale(S, i) + f.pret); S.rivaux[i].filiale = 0; S.rivaux[i].fi = null; S.rivaux[i].agro = 1; chroniquer(S, `Vente de ${S.rivaux[i].nom}`); return true; }
   const elanFiliale = (S, v) => { const f = fi(v), su = S.coop ? {} : S.rd.su; return 1 + (f.spe ? 0.08 + 0.25 * (((S.news.w && S.news.w[f.spe]) || 1) - 1) : 0) + (f.puces ? 0.05 * Math.max(su.c_cpu || 0, su.c_gpu || 0) : 0) - (f.pieces ? 0.05 : 0); };
 
@@ -484,7 +547,7 @@
   const scoreRival = (S, x) => { const k = Math.round(x.b + x.v * Math.max(0, S.mois - 10) ** 0.92), vu = S.ia ? S.ia.mods.reduce((m, y) => (S.mois - y.mois >= 4 ? Math.max(m, y.score) : m), 0) : 0; return k + Math.round(Math.max(0, vu - k) * 0.45); }; // au bout de 4 mois, ils copient nos meilleures idées
   function installer(S, m, n) { n = Math.min(Math.floor(n), S.pcs[m] || 0); if (!S.ia || !['ia', 'ia2'].includes(m) || !nivA(S, 'labIA') || !ouverte(S) || S.offres || n < 1) return 0; const c = (S.pv[m] / S.pcs[m]) * n; S.pcs[m] -= n; S.pv[m] = S.pcs[m] ? S.pv[m] - c : 0; S.ia.serv[m] += n; S.ia.val += c; return n; }
   function entrainer(S, k, nom) { if (!S.ia || !TAILLES[k] || S.ia.train || !ouverte(S) || !nivA(S, 'labIA') || !(vitesse(S, k) > 0)) return false; const P = PRENOMS[S.ia.mods.length % PRENOMS.length]; S.ia.train = { k, nom: String(nom || P).slice(0, 16), fait: 0 }; return true; }
-  const marcheIA = (S) => Math.round(400000 * 1.06 ** Math.max(0, Math.min(60, S.mois - 10)) * echE(S) ** 0.95);
+  const marcheIA = (S) => Math.round(6000000 * 1.075 ** Math.max(0, Math.min(40, S.mois - 16)));
   function partsIA(S) { // parts d'usage : un écart de 9 points multiplie les abonnés par 2,7
     const mi = S.ia.mods.map((m, i) => ({ i, nom: m.nom, score: m.score, moi: 1, w: m.mode === 'interne' ? 0 : Math.exp(m.score / 9) })), b = mi.reduce((a, x) => (x.w > (a ? a.w : 0) ? x : a), null); mi.forEach((x) => { if (x !== b) x.w *= 0.4; });
     const L = [...mi, ...RIVAUX_IA.map((x) => ({ nom: x.nom, score: scoreRival(S, x), w: Math.exp(scoreRival(S, x) / 9) }))], t = L.reduce((s, x) => s + x.w, 0); return L.map((x) => ({ ...x, part: x.w / t })).sort((a, c) => c.score - a.score);
@@ -563,7 +626,7 @@
   const parOuvrier = (S) => [3, 4, 6, 8, 10][nivA(S, 'chaine')] * echU(S);
   const capacite = (S, cad) => Math.max(S.coop ? 1 : 0, Math.floor((1 + Math.min(0.3, interne(S) / 500)) * S.staff.o * parOuvrier(S) * (cad ? cad.cap : 1) * (S.news.cap || 1) * (S.rivaux[1].filiale ? 1.2 : 1) + 1e-9));
   // Demande attendue par modèle, en lots, contrats compris
-  function poids(S) { const o = {}; let s = 0; dispo(S).forEach((m) => { o[m.id] = m.w * ((S.news.w && S.news.w[m.id]) || 1) * TITRES.reduce((k, x) => (x.w && x.w.includes(m.id) ? k * (1 + 0.2 * avantage(S, x.id)) : k), 1); s += o[m.id]; }); for (const k in o) o[k] /= s; return o; }
+  function poids(S) { const o = {}; let s = 0; dispo(S).forEach((m) => { o[m.id] = m.w * ((S.news.w && S.news.w[m.id]) || 1) * (S.guerre && S.guerre.m === m.id ? S.guerre.dem : 1) * TITRES.reduce((k, x) => (x.w && x.w.includes(m.id) ? k * (1 + 0.2 * avantage(S, x.id)) : k), 1); s += o[m.id]; }); for (const k in o) o[k] /= s; return o; }
   function demande(S) {
     const w = poids(S), tot = lotsDemandes(S), o = vide();
     for (const k in w) o[k] = tot * w[k];
@@ -616,9 +679,9 @@
   // r = { bons, rates, or } ; au-delà de 8 cartons justes, chaque carton fait gagner des PC
   function finTapis(S, r) {
     const P = S.produit; if (!P || P.main !== null) return null;
-    if (!r) { P.main = { passe: 1 }; if (totalPC(S)) S.q += 0.02 * (P.n / totalPC(S)); return P.main; }
+    if (!r) { P.main = { passe: 1 }; if (totalPC(S)) S.q += (S.coop ? 0.02 : 0.045) * (P.n / totalPC(S)); return P.main; }
     const k = S.contrats.some((c) => c.q) ? 2 : 1, dq = Math.max(-0.05, Math.min(0.1, r.bons * 0.008 - r.rates * 0.015 * k)); if (totalPC(S)) S.q += dq * (P.n / totalPC(S));
-    let plus = Math.round(P.n * Math.min(0.25, Math.max(0, r.bons - 8) * 0.025)); if (r.bons >= 12 && P.n) plus = Math.max(1, plus);
+    let plus = Math.round(P.n * Math.min(S.coop ? 0.25 : 0.08, Math.max(0, r.bons - 6) * 0.0125)); if (r.bons >= 12 && P.n) plus = Math.max(1, plus);
     const L = MODELES.filter((m) => P.plan[m.id]).sort((a, b) => P.plan[b.id] - P.plan[a.id]); for (let i = 0; i < plus; i++) S.pcs[L[i % L.length].id]++; // montés avec des pièces récupérées
     S.express = Math.min(4, r.or); S.derCons = consigne(S).id; S.stats.main = (S.stats.main || 0) + r.bons; avance(S, 'main', r.bons);
     P.main = { bons: r.bons, rates: r.rates, or: S.express, plus, dq: Math.round(dq * 100) }; return P.main;
@@ -636,11 +699,11 @@
   }
   // Chaque commercial apporte vraiment 2 offres de plus, sans plafond gênant ; on peut confier la fin de la pile à l'équipe
   const volume = (S) => Math.max(1, Math.round((1 + S.staff.c * 2 + 2 * nivA(S, 'site') + (S.rivaux[0].filiale ? 3 : 0) + avantage(S, 'c_hyper') + avantage(S, 'c_data') + avantage(S, 'c_labo')) * (S.news.dem || 1) * (1 + 0.06 * nivA(S, 'site')) * [1, 1.2, 1.35, 1.5][nivA(S, 'assistant')] * (S.coop ? 1 : 1 + 0.05 * (dispo(S).length - 2))) + (S.pub ? PUBS.find((p) => p.id === S.pub).offres : 0));
-  const lotsDemandes = (S) => volume(S) * 3.5 * echU(S) * croissance(S);
+  const lotsDemandes = (S) => { const d = volume(S) * 3.5 * echU(S) * croissance(S); return S.coop ? d : Math.min(d, marchePC(S) * 0.9 * (S.news.dem || 1)); };
   const nbOffres = (S) => Math.min(40, volume(S)); // au-delà de 40 offres, ce sont les commandes qui grossissent
   // Au-delà de 25 % du marché en propre, vos PC se vendent un peu moins cher : le marché sature
-  const saturation = (S) => (S.parts ? Math.min(0.24, Math.max(0, S.parts[0] - 25) * 0.007) : 0);
-  const cote = (S, m) => modele(m).prix * (1 - saturation(S)) * (S.news.prix || 1) * S.q * (S.image > 0 ? 1.08 : 1) * (1 + 0.06 * nivA(S, 'banc')) * bonusPuces(S, m) * primeur(S, m) * (S.rivaux.some((v) => v.filiale && v.fi && v.fi.spe === m) ? 1.04 : 1);
+  const saturation = (S) => (!S.coop ? Math.min(0.45, Math.max(0, emprise(S) - 0.14) * 0.95) : S.parts ? Math.min(0.24, Math.max(0, S.parts[0] - 25) * 0.007) : 0);
+  const cote = (S, m) => modele(m).prix * prixTech(S, m) * (S.guerre && S.guerre.m === m ? S.guerre.prix : 1) * (1 - saturation(S)) * (S.news.prix || 1) * S.q * (S.image > 0 ? 1.08 : 1) * (1 + (S.coop ? 0.06 : 0.035) * nivA(S, 'banc')) * bonusPuces(S, m) * primeur(S, m) * (S.rivaux.some((v) => v.filiale && v.fi && v.fi.spe === m) ? 1.04 : 1);
   // --- Contrats spéciaux
   function proposer(S) {
     S.propos = []; if (S.mois < 2 || !capacite(S) || S.contrats.length >= 3 || rnd(S) > 0.7) return;
@@ -660,7 +723,7 @@
   }
   function ouvrirVentes(S) {
     if (S.phase !== 'ventes' || S.offres) return;
-    const N = nbOffres(S) + (S.express || 0), k0 = (echU(S) * croissance(S) * volume(S)) / nbOffres(S), w = poids(S), tot = totalPC(S);
+    const N = nbOffres(S) + (S.express || 0), k0 = S.coop ? (echU(S) * croissance(S) * volume(S)) / nbOffres(S) : lotsDemandes(S) / 3.5 / nbOffres(S), w = poids(S), tot = totalPC(S);
     if (tot) for (const id in w) w[id] = 0.45 * w[id] + (0.55 * S.pcs[id]) / tot; // plus d'un client sur deux vient pour ce qu'il voit en vitrine
     S.offres = []; S.iOffre = 0;
     for (let k = 0; k < N; k++) {
@@ -742,7 +805,8 @@
   function prevision(S) { // caisse attendue à la clôture, avant toute surprise
     const enc = Math.round(S.ca * (S.vendus ? Math.min(1, encaissables(S) / S.vendus) : 1)), ch = charges(S), L = S.livre;
     const res = S.ca - S.coutVendus - ch + L.personnel + L.pub + L.divers, imp = res > 0 ? Math.round(res * IMPOT) : 0;
-    return { encaisse: enc, attente: S.ca - enc, creances: S.creances, charges: ch, impots: imp, caisse: Math.round(S.cash + enc + S.creances - ch - imp) };
+    const L2 = S.coop ? 0 : S.emises.reduce((s, o) => s + Math.round(o.n * o.taux) + (o.reste <= 1 ? o.n : 0), 0), plus = S.coop ? 0 : Math.round((L.royalties || 0) * IMPOT) + (S.raid && res > 0 ? Math.round((res * 0.8 * S.raid.pct) / 100) : 0) + electricite(S); // dettes à rembourser, impôt sur les licences, part de Titan, électricité
+    return { dettes: L2 + plus, encaisse: enc, attente: S.ca - enc, creances: S.creances, charges: ch, impots: imp, caisse: Math.round(S.cash + enc + S.creances - ch - imp - L2 - plus) };
   }
   const partGroupe = (S) => (S.parts ? S.parts[0] + S.rivaux.reduce((s, r, i) => s + (r.filiale ? S.parts[i + 1] || 0 : 0), 0) : 0);
   function cloturer(S, tout) { // tout : en coop, les ventes sont encaissées en entier, pour que la caisse reste facile à suivre
@@ -762,13 +826,13 @@
     S.stats.pc += S.vendus * 10;
     // Les concurrents assemblent ce qu'ils ont pu acheter
     const lig = [S.ca];
-    S.rivaux.forEach((r) => {
+    S.rivaux.forEach((r, i) => {
       const min = Math.min(...PARTS.map((p) => r.stock[p.id])), manque = Math.max(0, r.cap - min);
       const n = Math.min(r.cap, min + Math.floor(manque * 0.35)), f = fi(r);
       PARTS.forEach((p) => (r.stock[p.id] = Math.max(0, r.stock[p.id] - n)));
       r.pris = n; lig.push(r100(n * 13700 * (S.news.prix || 1) * between(S, 0.92, 1.08) * (r.filiale ? elanFiliale(S, r) : 1)));
       // Croissance : chacun vise une taille proportionnelle à la vôtre, plus ou moins vite selon le niveau
-      const N = niv(S), cible = r.filiale ? capacite(S) * 0.35 : Math.max(capacite(S) * N.rb, 8 * (1 + N.m) ** S.mois), plafond = Math.max(16 + S.mois / 2, cible * 1.5, r.filiale ? r.cap * 1.1 : 0); let g = r.filiale && !S.coop ? (f.div === 5 ? 0.05 : f.div === 25 ? -0.03 : 0) : 0;
+      const N = niv(S), cible = r.filiale ? capacite(S) * 0.35 : Math.max(Math.min(capacite(S), marchePC(S) * 0.5) * N.rb, 8 * (1 + N.m) ** Math.min(S.mois, 48)) * (S.coop ? 1 : [1.2, 1, 0.85, 1.35][i]), plafond = Math.max(16 + S.mois / 2, cible * 1.5, r.filiale ? r.cap * 1.1 : 0); let g = r.filiale && !S.coop ? (f.div === 5 ? 0.05 : f.div === 25 ? -0.03 : 0) : 0;
       if (n >= r.cap * 0.85) { if (rnd(S) < 0.55) g += N.g; if (!r.filiale) r.agro = Math.max(0.95, r.agro - 0.03); } else if (!r.filiale) r.agro = Math.min(1.25, r.agro + 0.05);
       if (r.cap < cible) g += Math.min(0.6, (cible / r.cap - 1) * N.vit); if (n < r.cap * 0.55 && r.cap > 5) g -= 0.06;
       if (g) r.cap = Math.max(5, Math.min(Math.max(r.cap, plafond), g > 0 ? r.cap + Math.max(1, Math.round(r.cap * g)) : Math.round(r.cap * (1 + g))));
@@ -780,9 +844,11 @@
     S.resultat = Math.round(S.ca - S.coutVendus + L.personnel + L.salaires + L.loyer + L.pub + L.assurance + L.interets + L.filiale + (L.royalties || 0) + (L.dividendes || 0) + (L.ia || 0) + (L.elec || 0) + L.divers);
     if (S.resultat > 0) mouvement(S, 'impots', -Math.round(S.resultat * IMPOT));
     // Cours de bourse : l'actualité du mois et la santé des concurrents les font bouger
-    majCours(S); if (!S.coop) echeances(S);
+    if (S.raid && S.resultat > 0) mouvement(S, 'divers', -Math.round((S.resultat * 0.8 * S.raid.pct) / 100)); // Titan touche sa part
+    majCours(S); if (!S.coop) { echeances(S); S.vmA = { ...S.vm }; }
     S.hist.push(lig); L.fin = S.cash; S.parts = part3(S); S.phase = 'bilan'; if (!S.coop) noter(S);
-    if (S.cash < decouvert(S)) S.fin = 'faillite';
+    if (S.raid && S.raid.pct >= 50) { S.fin = 'faillite'; S.motif = 'titan'; }
+    else if (S.cash < decouvert(S)) S.fin = 'faillite';
     else if (S.rivaux.length > 3 && S.rivaux.every((r) => r.filiale) && !S.gagne) { S.fin = 'victoire'; S.gagne = true; }
     else if (S.mois >= S.limite && !S.gagne) S.fin = 'annee';
   }
@@ -791,7 +857,8 @@
     if (S.phase !== 'bilan' || S.fin) return;
     let i; do i = int(S, 0, NEWS.length - 1); while (S.dernieres.includes(i) || S.mois + 1 < (NEWS[i].des || 0));
     S.dernieres = [i, ...S.dernieres].slice(0, 7); S.news = { ...NEWS[i], x: texte(S, NEWS[i].x) }; for (const k of ['cash', 'sin']) if (S.news[k]) S.news[k] = Math.sign(S.news[k]) * deux(Math.abs(S.news[k]) * echE(S));
-    if (!S.coop && climat(S).dernier === S.mois) S.news = { t: 'Krach à la Bourse', x: 'Les cours s’effondrent et les clients attendent de voir. Pour qui a gardé de l’argent, c’est le moment des bonnes affaires.', dem: 0.85 };
+    if (!S.coop && S.mois + 1 >= 23 && (S.mois + 1 - 13) % 10 === 0) { const g = (S.mois + 1 - 13) / 10, x = ['Les PC de l’an dernier font déjà grise mine. Les clients veulent plus vite, plus grand, plus beau.', 'Des écrans plus grands, des puces deux fois plus rapides. Gérard parle de magie noire.', 'Les joueurs campent devant les magasins. Les anciens modèles finissent en table basse.'][(g - 1) % 3]; S.news = { t: `Génération ${ROMAIN[Math.min(7, g - 1)]} : les ordinateurs font un bond`, x, dem: 1.15 }; }
+    else if (!S.coop && climat(S).dernier === S.mois) S.news = { t: 'Krach à la Bourse', x: 'Les cours s’effondrent et les clients attendent de voir. Pour qui a gardé de l’argent, c’est le moment des bonnes affaires.', dem: 0.85 };
     else if (S.parts && S.parts[0] > 28 && rnd(S) < niv(S).guerre) { const L = S.rivaux.filter((r) => !r.filiale), r = L[int(S, 0, L.length - 1)]; if (r) S.news = { t: `${r.nom} casse ses prix`, x: 'Vous devenez trop gros à son goût. Pour garder vos clients, il faut baisser vos prix ce mois-ci.', prix: 0.92 }; } S.phase = 'journal'; S.dil = null;
     if (S.rivaux.length < 4 && (S.mois + 1 >= MOIS_TITAN || filiales(S) >= 2)) {
       S.news = { ...TITAN }; const cT = Math.max(13, Math.round(Math.max(...S.rivaux.map((r) => r.cap)) * 1.25)), v = arr(cT * 42 * (1 + S.mois * 0.015)); chroniquer(S, 'Titan entre en Bourse'); S.rivaux.push(rival('Titan', cT, S.niveau === 'stage' ? 0.98 : 1.05)); S.cours.r3 = [0.95, 0.97, 0.99, 1].map((k) => arr(v * k)); if (S.parts) S.parts.push(0);
@@ -813,7 +880,7 @@
       for (const k of ['cap', 'dem', 'prix']) if (e[k]) S.news[k] = (S.news[k] || 1) * e[k];
       if (e.pieces) PARTS.forEach((p) => { S.stock[p.id] += e.pieces; S.val[p.id] += Math.round((14000 * echE(S) * p.base) / 8500); });
     }
-    Object.assign(S, { phase: 'embauche', achM: {}, lotsAch: {}, vm: vide(), vc: vide(), parClient: {}, encheres: 0, auc: null, produit: null, pub: null, offres: null, iOffre: 0, vendus: 0, ca: 0, coutVendus: 0, recrues: {}, express: 0, plan: null, cr: [] }); nouveauDefi(S); proposer(S); if (!S.coop) { monterRang(S); offresObl(S); tirerAnnonces(S); passerOrdres(S); }
+    Object.assign(S, { phase: 'embauche', achM: {}, lotsAch: {}, vm: vide(), vc: vide(), parClient: {}, encheres: 0, auc: null, produit: null, pub: null, offres: null, iOffre: 0, vendus: 0, ca: 0, coutVendus: 0, recrues: {}, express: 0, plan: null, cr: [] }); nouveauDefi(S); proposer(S); if (!S.coop) { monterRang(S); offresObl(S); tirerAnnonces(S); passerOrdres(S); tirerAffaire(S); }
   }
   // Le conseil : lit la situation et propose au plus trois actions concrètes
   function conseils(S) {
@@ -823,7 +890,9 @@
     S.contrats.forEach((k) => { const r = k.n - k.fait - S.pcs[k.m]; if (r > 0 && k.fin === S.mois) add(9, `Dernier mois pour ${k.nom} : il manque ${f(r * 10)} PC ${modele(k.m).nom}.`); });
     if (S.creances > 0) add(8, `Des clients vous doivent ${f(S.creances)} €. Un comptable de plus accélérerait les encaissements.`);
     if (encaissables(S) < cap) add(7, `Vous pouvez assembler ${f(cap * 10)} PC, mais n’en encaisser que ${f(encaissables(S) * 10)}. Embauchez un comptable.`);
-    if (lotsDemandes(S) < cap + totalPC(S)) add(7, 'Vos commerciaux ne trouveront pas assez d’acheteurs pour votre production. Recrutez, signez un contrat ou lancez une publicité.');
+    if (marchePlein(S) && lotsDemandes(S) < cap) add(9, `Le marché entier n’achète que ${f(marchePC(S) * 10)} PC par mois. Inutile de grossir encore : réduisez l’équipe, et placez votre argent ailleurs.`);
+    else if (emprise(S) > 0.4) add(8, `Vous vendez ${Math.round(emprise(S) * 100)} % des PC du pays. Plus vous inondez le marché, plus il faut brader : produire moins rapporterait peut-être plus.`);
+    else if (lotsDemandes(S) < cap + totalPC(S)) add(7, 'Vos commerciaux ne trouveront pas assez d’acheteurs pour votre production. Recrutez, signez un contrat ou lancez une publicité.');
     if (max - min > cap * 0.7 + 3) add(6, `Vos stocks sont déséquilibrés : il manque surtout des ${part(PARTS[L.indexOf(min)].id).nom.toLowerCase()}.`);
     if (S.pret > 0 && S.cash > S.pret + sol * 2) add(5, `Remboursez votre prêt : il coûte ${f(S.pret * TAUX)} € par mois.`);
     const pal = apercuPalier(S); if (pal && S.cash >= pal.cout) add(8, `Vous pouvez passer au palier ${pal.nom} : jusqu’à ${pal.k.toFixed(0)} fois plus de PC par employé.`); else if (S.cash > sol * 2.5 && S.staff.o < 20 && cap) add(5, 'La trésorerie est confortable. C’est le moment d’agrandir l’équipe ou l’atelier.');
@@ -835,6 +904,8 @@
       else add(S.cash >= x ? 9 : 4, S.cash >= x ? `Vous pouvez racheter ${nom} dès maintenant, dans l’onglet Bourse.` : `Encore ${f(x - S.cash)} € et ${nom} est à vous.`);
     }
     if (!S.coop && S.staff.r && !S.rd.actif) add(8, 'Vos chercheurs n’ont aucun projet : leur mois est perdu. Choisissez une recherche au labo.');
+    if (!S.coop) { const v = dispo(S).slice().sort((a, b) => prixTech(S, a.id) - prixTech(S, b.id))[0]; if (prixTech(S, v.id) < 0.93) add(8, `Vos ${modele(v.id).nom} sont dépassés et se bradent. Au labo, cherchez ${faible(S, v.id) === 'cpu' ? 'un meilleur processeur' : faible(S, v.id) === 'gpu' ? 'une meilleure carte graphique' : 'un meilleur écran'}.`); }
+    if (S.raid) add(9, `Titan détient ${S.raid.pct} % de votre société. À 50 %, c’est fini.`);
     if (!S.coop && S.bNeuf) add(7, `Nouveau rang à la Bourse : ${RANGS[S.bNeuf - 1].nom}. ${RANGS[S.bNeuf - 1].quoi}.`);
     if (S.licences.some((l) => !l.mode)) add(8, 'Une licence attend votre décision au labo : royalties, vente ou exclusivité.');
     if (!S.coop && effectif(S) >= places(S)) add(4, 'Vos locaux sont pleins. Louez un plateau pour embaucher.');
@@ -923,11 +994,11 @@
     }
   }
   function enchainer(S, n) { // tous les agents actifs : plusieurs mois d'affilée, avec arrêt dès qu'une décision nous attend
-    let k = 0, pourquoi = ''; while (k < n && !S.fin && tousAgents(S) && S.phase === 'embauche') { derouler(S); if (S.phase !== 'bilan') { pourquoi = 'La caisse est trop juste'; break; } k++; if (S.fin) break; const neuf = S.rd.faits.length || (S.ia && S.ia.neuf); versJournal(S); if (S.dil) choisir(S, 'b'); moisSuivant(S); if (S.licences.some((l) => !l.mode)) { pourquoi = 'Une licence vous attend au labo'; break; } if (neuf) { pourquoi = 'Le labo a trouvé quelque chose'; break; } if (S.staff.r && !S.rd.actif) { pourquoi = 'Vos chercheurs n’ont plus de projet'; break; } if (S.rivaux.length > 3 && S.news.t === TITAN.t) { pourquoi = 'Titan arrive'; break; } } return { k, pourquoi };
+    let k = 0, pourquoi = ''; while (k < n && !S.fin && tousAgents(S) && S.phase === 'embauche') { derouler(S); if (S.phase !== 'bilan') { pourquoi = 'La caisse est trop juste'; break; } k++; if (S.fin) break; const neuf = S.rd.faits.length || (S.ia && S.ia.neuf); versJournal(S); if (S.dil) choisir(S, 'b'); moisSuivant(S); if (S.affaire && S.affaire.k === 'raid') { pourquoi = 'Titan s’attaque à votre capital'; break; } if (S.affaire) repondreAffaire(S, 'rien'); if (S.licences.some((l) => !l.mode)) { pourquoi = 'Une licence vous attend au labo'; break; } if (neuf) { pourquoi = 'Le labo a trouvé quelque chose'; break; } if (S.staff.r && !S.rd.actif) { pourquoi = 'Vos chercheurs n’ont plus de projet'; break; } if (S.rivaux.length > 3 && S.news.t === TITAN.t) { pourquoi = 'Titan arrive'; break; } } return { k, pourquoi };
   }
   function versAchats(S) { if (S.phase === 'embauche' || S.phase === 'plan') { S.phase = 'achats'; S.encheres = 0; ouvrirEnchere(S); } }
 
-  root.Jeu = { TAILLES, RIVAUX_IA, PRENOMS, calcul, electricite, interne, vitesse, dureeIA, scorePrevu, scoreRival, installer, garderIA, garde, entrainer, marcheIA, partsIA, revenuIA, modeIA, retirerIA, fi, reglerFiliale, montantPret, preterFiliale, prixFiliale, ouvrirCapital, vendreFiliale, NOM_AG, agent, tousAgents, consigneAgent: consigne2, conseilAgents, suivreConseil, planAgent, derouler, enchainer, RD_MODELES, PUCES, ROMAIN, DUREE_LIC, PLATEAU, nivA, suiteA, nomA, remise, cherchee, connu, effectif, places, travaux, loyerLocaux, agrandirLocaux, reduireLocaux, coutDepart, virerTous, pointsRD, projets, projet, chercher, enFile, ventesFab, tauxLic, royaltie, forfait, licence: licencier2, primeur, planSouhaite, manques, versPlan, retourEquipe, sauterEncheres, planEquipe, agrandir, prixDirect, racheterDirect, budget, ouvrirDirect, acheterDirect, monterDirect, vendreDirect, clorDirect, cote, PARTS, JOBS, CADENCES, MODELES, PUBS, BUYERS, CLIENTS, AMELIS, NIVEAUX, TITRES, APPORTS, NEWS, DEFIS, DILEMMES, PHASES, STEPS, HAUT, PLANCHER, TAUX, PALIERS, echU, echE, texte, serie, deux, embauche, salaire, coutPub, coutAmeli, maxPret, decouvert, prixAssurance, encaissables, lotsDemandes, ouvertes, apercuPalier, monterPalier, secours, croissance, CAPITAL, SEUIL, PLAFOND, PRIME, DIVIDENDE, MAXSTAFF,
+  root.Jeu = { TECHS, niveauMarche, niveauNous, avanceTech, prixTech, faible, marchePlein, marchePC, emprise, CARACTERE, affaire, repondreAffaire, part1, TAILLES, RIVAUX_IA, PRENOMS, calcul, electricite, interne, vitesse, dureeIA, scorePrevu, scoreRival, installer, garderIA, garde, entrainer, marcheIA, partsIA, revenuIA, modeIA, retirerIA, fi, reglerFiliale, montantPret, preterFiliale, prixFiliale, ouvrirCapital, vendreFiliale, NOM_AG, agent, tousAgents, consigneAgent: consigne2, conseilAgents, suivreConseil, planAgent, derouler, enchainer, RD_MODELES, PUCES, ROMAIN, DUREE_LIC, PLATEAU, nivA, suiteA, nomA, remise, cherchee, connu, effectif, places, travaux, loyerLocaux, agrandirLocaux, reduireLocaux, coutDepart, virerTous, pointsRD, projets, projet, chercher, enFile, ventesFab, tauxLic, royaltie, forfait, licence: licencier2, primeur, planSouhaite, manques, versPlan, retourEquipe, sauterEncheres, planEquipe, agrandir, prixDirect, racheterDirect, budget, ouvrirDirect, acheterDirect, monterDirect, vendreDirect, clorDirect, cote, PARTS, JOBS, CADENCES, MODELES, PUBS, BUYERS, CLIENTS, AMELIS, NIVEAUX, TITRES, APPORTS, NEWS, DEFIS, DILEMMES, PHASES, STEPS, HAUT, PLANCHER, TAUX, PALIERS, echU, echE, texte, serie, deux, embauche, salaire, coutPub, coutAmeli, maxPret, decouvert, prixAssurance, encaissables, lotsDemandes, ouvertes, apercuPalier, monterPalier, secours, croissance, CAPITAL, SEUIL, PLAFOND, PRIME, DIVIDENDE, MAXSTAFF,
     creer, migrer, masse, loyer, charges, embaucher, licencier, ameliorer, emprunter, rembourser, ouverte, assurer, cours, cotes, irival, estFiliale, devis, maxAchat, acheterTitre, vendreTitre, portefeuille, prixOPA, peutOPA, versEquipe, titre, limiteMois, plafond, avantage, fonda, causes, attendu, prevoirCours, regler, NOTES, TXO, offresObl, maxObl, acheterObl, vendreObl, totalObl, totalEmis, dette, maNote, tauxEmis, maxEmis, emettre, rembourserObl, RANGS, rang, cotesVues, estimer, reaction, climat, signe, risque, DIV_ACTION, valeurActivite, lancerOPA, filiales, valeur,
     versAchats, ouvrirEnchere, battre, besoin, auPlancher, encherefinie, cout1, acheter, cloreEnchere, fermerEnchere, capacite, parOuvrier, dispo, modele, demande, taille, pieces, planAuto, depannage, produire, CONSIGNES, consigne, finTapis, versVentes, totalPC, valPC,
     signer, livrable, livrer, lancerPub, volume, nbOffres, trier, deleguer, saturation, ouvrirVentes, offre, rentabilite, repondre, chanceNego, negocier, prevision, part3, partGroupe, cloturer, continuer, versJournal, choisir, moisSuivant, conseils, score, tarif, part };

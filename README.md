@@ -26,6 +26,8 @@ Pour la coop, les téléphones se parlent directement (WebRTC, mise en relation 
 - Locaux (solo) : `PLATEAU` postes par tranche, à louer ou à rendre. La phase `plan` fixe la production avant les enchères, qui peuvent être sautées.
 - Bourse (solo) : `causes` liste ce qui fait bouger un cours (activité, actualité, annonces, cycle) ; `majCours` l'applique en fin de mois. `RANGS` ouvre la Bourse par étapes. `majClimat` gère l'euphorie, l'alerte, le krach et la reprise. Obligations : `marcheObl`, `emettre`, `echeances`. `noter` archive les statistiques dans `S.sta`.
 - Agents (solo) : `derouler` joue les étapes confiées aux agents et s'arrête à la première qui revient au joueur ; `enchainer` joue plusieurs mois. IA : `TAILLES`, `RIVAUX_IA`, `partsIA`. Filiales : `reglerFiliale`, `elanFiliale`.
+- Marché du PC (solo) : `marchePC` donne sa taille, `saturation` punit ceux qui l'inondent. Générations : `niveauMarche` avance tous les 10 mois, `prixTech` compare avec nos puces, cartes et écrans trouvés au labo.
+- Rivaux : `CARACTERE`, une `affaire` au plus par mois (`tirerAffaire`, `repondreAffaire`). `S.raid` est l'attaque de Titan : à 50 %, la partie est perdue.
 - `NIVEAUX` : quatre niveaux de concurrents, valables en solo et en coop.
 - Enchères : tout se compte en caisses de `auc.u` lots, pour rester lisible à toutes les échelles.
 - Coop : un geste fabrique une « série » (`echelle` dans direct.js). Seul le temps limite la production.
