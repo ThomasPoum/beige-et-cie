@@ -15,12 +15,13 @@
       <div class="palette" id="palette" role="img" aria-label="Caisses restantes">${Array.from({ length: a.total }, (_, i) => `<i${a.qui[i] === undefined ? '' : ` class="q${a.qui[i]}"`}></i>`).join('')}${a.spec !== 'palette' && a.riv.some((v) => v.i === 0) ? '<u></u>' : ''}</div></section>`;
   }
   const etatR = (v) => (v.pris && S().auc.spec === 'palette' ? 'a tout pris' : v.besoin <= 0 ? 'servi' : S().auc.spec === 'palette' && !v.on && !v.main ? 'attend' : v.on ? 'achète !' : v.main > 0 ? 'lève la main' : `en veut ${v.besoin}`);
+  const garde = (cout) => { const s = S(), r = J.reserve(s); return r ? ` <span class="${s.cash - cout < r * 0.95 ? 'mal' : ''}">Gardez ${X.eus(r)} pour la suite.</span>` : ''; }; // l'argent des ventes suivantes
   function maj() {
     const s = S(), a = s.auc; if (!a || !$('aiguille')) return; const n = besoinC(), c = J.cout1(s), e = Math.round((a.k * a.dec - 1) * 100); $('prix').textContent = eu(c / 10); $('ecart').textContent = e > 0 ? `${e} % au-dessus du cours` : e < 0 ? `${-e} % sous le cours` : 'au cours'; $('cash').textContent = eu(s.cash); X.compter();
     const g = $('aiguille'); g.style.top = `${y(a.k)}%`; g.classList.toggle('monte', dernierK !== null && a.k > dernierK); dernierK = a.k;
     a.riv.forEach((v) => { const t = etatR(v), k = $('k' + v.i), col = $('col' + v.i); if (k.textContent !== t) k.textContent = t; col.className = `colr ${v.besoin <= 0 ? 'servi' : v.on ? 'on' : v.main > 0 ? 'main' : ''}`; const q = a.eux[v.i]; if (vus[v.i] !== undefined && q > vus[v.i]) { const f = document.createElement('em'); f.className = 'prise'; f.textContent = `−${q - vus[v.i]}`; const d = $('v' + v.i); d.appendChild(f); d.classList.remove('hop'); void d.offsetWidth; d.classList.add('hop'); setTimeout(() => f.remove(), 900); } vus[v.i] = q; });
     const bx = $('palette').children; a.qui.forEach((q, i) => { if (!bx[i].className) bx[i].className = 'q' + q; });
-    if ($('besoin')) $('besoin').innerHTML = a.spec === 'palette' ? `Il vous faut <b>${pl(n, 'caisse')}</b>, la palette en contient ${a.total}` : n ? `Il vous faut <b>${pl(n, 'caisse')}</b>, il en reste ${a.reste}` : `<b>Vous avez ce qu’il faut.</b> ${a.eux.length && a.k < 1 ? 'À ce prix, prenez de l’avance ?' : 'Laissez-les se battre.'}`;
+    if ($('besoin')) $('besoin').innerHTML = a.spec === 'palette' ? `Il vous faut <b>${pl(n, 'caisse')}</b>, la palette en contient ${a.total}` : n ? `Il vous faut <b>${pl(n, 'caisse')}</b>, il en reste ${a.reste}.${garde(n * c * a.u)}` : `<b>Vous avez ce qu’il faut.</b> ${a.eux.length && a.k < 1 ? 'À ce prix, prenez de l’avance ?' : 'Laissez-les se battre.'}`;
     const L = new Map(lots()); document.querySelectorAll('[data-a=prendre]').forEach((b) => { const q = L.get(b.dataset.v === '1' ? 1 : b.dataset.v), mx = Math.floor(s.cash / (c * a.u)), v = q === undefined ? 0 : a.spec === 'palette' ? (mx >= q ? q : 0) : Math.min(q, mx); b.disabled = !v; b.innerHTML = v ? `${b.dataset.v === 't' ? 'Tout, ' : n ? '' : '+ '}${pl(v, 'caisse')}<small>${X.eus(v * c * a.u)}</small>` : b.dataset.v === 't' ? (n ? 'Caisse vide' : 'Besoin couvert') : '…'; });
   }
   function fin() {
@@ -32,8 +33,8 @@
   }
   function vue(marche) {
     const s = S(), a = s.auc; vus = {}; dernierK = null; if (J.encherefinie(s)) return fin(); const l = a.spec ? J.LOTS[a.spec][1] : J.leconCriee(s), deb = a.pas === 0 && !a.moi;
-    return [`${salle()}<div class="pan pan-c">${deb && l && (a.spec || s.encheres === 0) ? `<p class="lecon2">${l}</p>` : ''}<p id="besoin"></p>${deb ? `<small>1 caisse = ${nb(a.u * 10)} pièces. Vente ${s.encheres + 1} sur 4.</small>` : ''}</div>`,
-      marche ? `<div class="achc">${[1, 'm', 't'].map((k) => `<button class="btn ${k === 't' ? '' : 'b2'}" data-a="prendre" data-v="${k}"></button>`).join('')}</div>` : `<button class="btn" data-a="lancer">${deb ? 'Lancer la criée' : 'Reprendre'}</button>${deb ? '' : '<button class="btn lien" data-a="abandon">Quitter la salle</button>'}`];
+    return [`${salle()}<div class="pan pan-c">${deb && !marche && l && (a.spec || s.encheres === 0) ? `<p class="lecon2">${l}</p>` : ''}<p id="besoin"></p>${deb ? `<small>1 caisse = ${nb(a.u * 10)} pièces. Vente ${s.encheres + 1} sur 4.</small>` : ''}</div>`,
+      marche ? `<div class="achc ${a.spec === 'palette' ? 'seul' : ''}">${(a.spec === 'palette' ? ['t'] : [1, 'm', 't']).map((k) => `<button class="btn ${k === 't' ? '' : 'b2'}" data-a="prendre" data-v="${k}"></button>`).join('')}</div>` : `<button class="btn" data-a="lancer">${deb ? 'Lancer l’enchère' : 'Reprendre'}</button>${deb ? '' : '<button class="btn lien" data-a="abandon">Quitter la salle</button>'}`];
   }
   Object.assign(A, {
     prendre(v) { const s = S(), a = s.auc; if (!a) return; const q = (lots().find(([k]) => String(k) === v) || [])[1] || 0, k = a.k, v0 = a.vides, n = J.acheter(s, q); if (!n) return; X.son('achat', 18); const vd = a.vides - v0; if (vd) { X.son('non'); X.toast(vd === 1 ? 'Une caisse vide !' : `${vd} caisses vides !`); } else if (k <= 0.95) X.toast('Quelle affaire !'); if (J.encherefinie(s)) { X.arreter(); X.rendre(); } else { maj(); X.sauver(); } },
