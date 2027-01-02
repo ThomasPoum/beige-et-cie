@@ -205,3 +205,6 @@ main.accueil .seg button,.assoc~.seg button{font-size:15px;padding:6px 1px}
 h4{margin:0}.fc h3{margin-top:4px}
 .btn{flex-wrap:wrap}.btn br{display:none}.btn small{flex-basis:100%;text-align:center}.fc .pas{grid-template-columns:44px 52px 44px}.fc .pm{grid-template-columns:104px 1fr 70px}.bascule.bascule{padding:12px 14px;height:auto;overflow:visible}.carte .bascule.bascule{padding:4px 0}
 .tit .logo2 .perso{width:42px;height:42px}.tit .logo2 svg{max-width:42px}
+/* Feuilles : chaque ligne garde sa vraie hauteur, rien n'est écrasé */
+.fc{grid-auto-rows:max-content}.btn small{color:inherit}.tit .g{flex:1}.bascule .g{flex:1}
+.filtres button,.vues button{flex:none}

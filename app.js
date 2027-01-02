@@ -290,6 +290,7 @@
   }
   function ouvrir(f) { if (marche) arreter(); feuille = f; sur = null; dessinerFeuille(); const d = $('feuille'); if (!d.open) d.showModal(); if (!accueil) rendre(); }
   function dessinerFeuille() {
+    if (!feuille || !F[feuille]) return; // la feuille vient de se fermer
     const d = $('feuille'), c = d.querySelector('.fc'), y = c ? c.scrollTop : 0, [t, h] = F[feuille](), act = document.activeElement, cle = act && d.contains(act) ? [act.dataset.a, act.dataset.v, act.dataset.n] : null, garde = d.dataset.f === feuille;
     d.innerHTML = `<div class="ft"><h2 id="ftitre">${t}</h2><button class="x" data-a="fermer" aria-label="Fermer">✕</button></div><div class="fc">${h}</div>`; d.dataset.f = feuille;
     if (garde) d.querySelector('.fc').scrollTop = y;
