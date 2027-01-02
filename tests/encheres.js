@@ -1,7 +1,7 @@
 // Compare des façons d'acheter, à argent illimité : coût par pièce (grossiste compris) en multiple du cours. node tests/encheres.js [niveau] [json]
 const { Jeu: J } = require('../engine.js'), assert = require('assert'), json = process.argv[3], G = 24;
 const fixe = (x) => (S, a) => a.k <= x, STR = {
-  'tôt (1,20)': fixe(1.2), 'au cours': fixe(1), 'bord de zone (0,89)': fixe(0.89), 'petit pari (0,84)': fixe(0.84), 'gros pari (0,76)': fixe(0.76), 'attendre le bas': fixe(0.71),
+  'tôt (1,20)': fixe(1.2), 'au cours': fixe(1), 'sous le cours (0,90)': fixe(0.9), 'plus bas (0,85)': fixe(0.85), 'bord de zone (0,80)': fixe(0.8), 'pari (0,75)': fixe(0.75), 'attendre le bas': fixe(0.71),
   'par tiers dès 1,05': (S, a, n, P) => a.k <= 1.05 && a.pas % 3 === 0 && Math.ceil(P / 3), 'toute main levée': (S, a) => a.riv.some((v) => v.main) || a.k <= 0.89, 'lire la salle': (S, a, n) => a.k <= 0.865 || (a.k < 1.14 && a.reste - J.risqueSalle(S) < n + 1),
 };
 const res = {}, sta = {}; for (const [nom, f] of Object.entries(STR)) {

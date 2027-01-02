@@ -1,5 +1,5 @@
 // Réseau d'abord, cache en secours : toujours la dernière version en ligne, et le solo reste jouable hors connexion.
-const CACHE = 'beige-2', BASE = ['./', 'style.css', 'engine.js', 'sprites.js', 'app.js', 'stats.js', 'bourse.js', 'agents.js', 'tapis.js', 'direct.js', 'salle.js', 'net.js', 'coop.js', 'site.js', 'lib/qrcode.js'];
+const CACHE = 'beige-3', BASE = ['./', 'style.css', 'engine.js', 'sprites.js', 'app.js', 'stats.js', 'bourse.js', 'agents.js', 'tapis.js', 'direct.js', 'salle.js', 'net.js', 'coop.js', 'site.js', 'lib/qrcode.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((L) => Promise.all(L.filter((k) => k.startsWith('beige-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

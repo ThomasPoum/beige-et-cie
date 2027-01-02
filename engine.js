@@ -662,7 +662,7 @@
   }
   // Enchères. Le prix descend, chaque achat le fait un peu remonter, et sous ZONE le vendeur peut partir à tout moment avec ce qui reste.
   // Chaque concurrent a un style dominant, et une fois sur quatre il fait autre chose.
-  const PAS = (HAUT - PLANCHER) / STEPS, ZONE = 0.88, r3 = (x) => Math.round(x * 1000) / 1000;
+  const PAS = (HAUT - PLANCHER) / STEPS, ZONE = 0.79, r3 = (x) => Math.round(x * 1000) / 1000;
   const STYLES = [['miettes', 'rafle', 'tard'], ['ombre', 'miettes', 'tard'], ['deux', 'rafle', 'tard'], ['moitie', 'deux', 'tard']];
   function planRival(S, v, i, b, ecart) { // achats prévus : q caisses quand le prix passe sous s
     const A = v.agro + ecart, e = (c, d) => r3(A * (c + between(S, -d, d))), st = STYLES[i] || STYLES[2], style = v.filiale ? 'deux' : rnd(S) < 0.74 ? st[0] : st[int(S, 1, 2)], h = (S.habit || []).slice(-4);
