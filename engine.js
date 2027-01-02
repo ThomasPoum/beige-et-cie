@@ -119,14 +119,14 @@
   const NOTES = ['AAA', 'AA', 'A', 'BBB', 'BB', 'B', 'C'], TXO = [0.0035, 0.0045, 0.006, 0.008, 0.012, 0.018, 0.03], DEFAUT = [0, 0.0003, 0.001, 0.003, 0.008, 0.018, 0.045];
   // sin : sinistre couvert par l'assurance ; m : prix des pièces, dem : nombre d'offres, prix : prix de vente, cap : usine, cash : effet immédiat
   const NEWS = [
-    { t: 'Séisme : les usines de puces à l’arrêt', x: 'Les processeurs vont se faire rares. Les prix grimpent dès ce mois-ci.', m: { cpu: 1.4 } },
-    { t: 'Surproduction d’écrans en Asie', x: 'Des cargos entiers d’écrans arrivent au port. Les prix s’effondrent.', m: { ecr: 0.65 } },
+    { t: 'Séisme : les usines de puces à l’arrêt', x: 'Les processeurs vont se faire rares. Les prix grimpent dès ce mois-ci.', m: { cpu: 1.4 }, lot: { cpu: 0.6 } },
+    { t: 'Surproduction d’écrans en Asie', x: 'Des cargos entiers d’écrans arrivent au port. Les prix s’effondrent.', m: { ecr: 0.65 }, lot: { ecr: 1.4 } },
     { t: 'Le jeu « Donjon 3D » fait un carton', x: 'Tous les joueurs veulent une carte graphique. Les PC Gamer s’arrachent, et les cartes coûtent plus cher.', m: { gpu: 1.35 }, w: { gamer: 2 } },
     { t: 'Rentrée : les écoles s’équipent', x: 'Les commandes publiques affluent, surtout pour des PC Bureau.', dem: 1.3, w: { bureau: 1.9 } },
     { t: 'Grève des transports', x: 'Les ouvriers arrivent en retard. L’usine tournera au ralenti ce mois-ci.', cap: 0.7 },
     { t: 'Un nouveau système sort en magasin', x: 'Il réclame des machines neuves. La demande explose et les prix suivent.', dem: 1.25, prix: 1.08 },
     { t: 'Les ménages serrent la ceinture', x: 'Moins d’acheteurs, et ils négocient dur. Mieux vaut éviter les stocks.', dem: 0.75, prix: 0.93 },
-    { t: 'Guerre des prix sur les cartes mères', x: 'Deux fabricants se livrent bataille. C’est le moment de remplir l’entrepôt.', m: { mb: 0.65 } },
+    { t: 'Guerre des prix sur les cartes mères', x: 'Deux fabricants se livrent bataille. C’est le moment de remplir l’entrepôt.', m: { mb: 0.65 }, lot: { mb: 1.3 } },
     { t: 'Incendie chez un fabricant de cartes', x: 'Cartes mères et cartes graphiques coûteront plus cher.', m: { mb: 1.25, gpu: 1.25 } },
     { t: 'Subvention pour les PME', x: 'La région soutient l’assemblage local : 12 000 € sont versés sur votre compte.', cash: 12000 },
     { t: 'Contrôle fiscal surprise', x: 'Une erreur de déclaration vous coûte 8 000 €. Le comptable s’excuse.', cash: -8000 },
@@ -143,12 +143,28 @@
     { t: 'L’État lance son plan Calcul', x: 'Des supercalculateurs pour toutes les universités. Serveurs et serveurs IA sont très demandés.', des: 10, w: { serveur: 1.8, ia: 1.9 }, dem: 1.2 },
     { t: 'Un mois sans histoire', x: 'Le marché est calme. Les affaires suivent leur cours.' },
   ];
+  // Pénuries du solo : lot = part des pièces qui arrivent vraiment en salle des ventes. Tirées à part, de temps en temps
+  const PENURIES = [
+    { t: 'Le détroit d’Ormuz est bloqué', x: 'Les cargos font demi-tour, la cale pleine de processeurs. Les marins jouent aux cartes en attendant.', m: { cpu: 1.2 }, lot: { cpu: 0.45 } },
+    { t: 'Plus une puce ne sort de Taïwan', x: 'Panne géante sur toute l’île. Les usines sont dans le noir, les ingénieurs à la plage.', m: { cpu: 1.15, gpu: 1.15 }, lot: { cpu: 0.55, gpu: 0.6 } },
+    { t: 'Un porte-conteneurs coincé en travers du canal', x: 'Quatre cents mètres de bateau, zéro marche arrière. Vos écrans regardent passer les chameaux.', m: { ecr: 1.2 }, lot: { ecr: 0.45 } },
+    { t: 'Les dockers de Rotterdam croisent les bras', x: 'Les cartes mères dorment dans un hangar, entre deux palettes de tulipes.', m: { mb: 1.2 }, lot: { mb: 0.45 } },
+    { t: 'Des pirates détournent un cargo de cartes graphiques', x: 'Ils réclament une rançon, et une manette de plus pour jouer à quatre.', m: { gpu: 1.2 }, lot: { gpu: 0.4 } },
+    { t: 'Un écureuil éteint la plus grande usine de puces', x: 'Il a rongé le mauvais câble. Il va bien. La production, non.', m: { cpu: 1.15 }, lot: { cpu: 0.55 } },
+    { t: 'Un volcan islandais cloue les avions au sol', x: 'Plus rien n’arrive par les airs. Toutes les pièces manquent un peu, et les pilotes se mettent au tricot.', m: { cpu: 1.08, mb: 1.08, gpu: 1.08, ecr: 1.08 }, lot: { cpu: 0.75, mb: 0.75, gpu: 0.75, ecr: 0.75 } },
+    { t: 'Un ministère réquisitionne tous les écrans', x: 'Il en faut six cents pour une salle de contrôle. Personne ne sait ce qu’elle contrôle.', m: { ecr: 1.15 }, lot: { ecr: 0.5 } },
+    { t: 'La colle des cartes mères ne colle plus', x: 'Un lot entier part à la poubelle. Le fabricant accuse la météo, la météo ne répond pas.', m: { mb: 1.15 }, lot: { mb: 0.55 } },
+    { t: 'Titan achète toute la production de puces', x: 'Officiellement pour ses besoins. Officieusement pour vous embêter.', m: { cpu: 1.2 }, lot: { cpu: 0.45 }, titan: true },
+    { t: 'Un douanier distrait libère quarante conteneurs', x: 'Le port déborde de cartes graphiques. Il y en aura pour tout le monde, et même plus.', m: { gpu: 0.85 }, lot: { gpu: 1.5 } },
+  ];
+  // Lots surprise, une ou deux fois par an : même horloge, une règle changée
+  const LOTS = { presse: ['Vente pressée', 'Le vendeur a un avion à prendre : le prix descend deux fois plus vite.'], palette: ['Palette unique', 'Un seul lot, un seul gagnant. Le premier qui craque emporte tout.'], mystere: ['Caisses mystère', 'Environ 25 % moins cher, mais une caisse sur cinq est vide.'] };
   const TITAN = { t: 'L’américain Titan débarque en Europe', x: 'Le numéro un mondial ouvre une usine géante à Rotterdam. Il a de l’argent, et il veut votre place.' };
   // Ce que chaque rachat apporte au groupe
   const APPORTS = ['Son réseau commercial : 3 offres de plus par mois', 'Son usine : 20 % de capacité en plus', 'Son grossiste : dépannage au prix du cours', 'Plus personne ne vous résiste'];
   // Défi du mois : une prime si l'objectif est atteint à la clôture
   const DEFIS = [ // comptés en lots, affichés en PC ; tout grandit avec l'entreprise
-    { id: 'affaire', t: (S) => `Aux enchères, achetez ${fr(S.defi.but * 10)} pièces sous le cours`, but: (S) => joli(3 * echU(S)), prime: 4000 },
+    { id: 'affaire', t: (S) => `Achetez ${fr(S.defi.but * 10)} pièces au moins 10 % sous le cours`, but: (S) => joli(6 * echU(S)), prime: 4000 },
     { id: 'nego', t: () => 'Réussissez 2 négociations', but: () => 2, prime: 5000 },
     { id: 'main', t: () => 'Contrôlez 12 cartons sans défaut à l’usine', but: () => 12, prime: 4000 },
     { id: 'marge', t: (S) => `Vendez ${fr(S.defi.but * 10)} PC avec au moins 20 % de marge`, but: (S) => joli(4 * echU(S)), prime: 5000 },
@@ -628,97 +644,86 @@
   };
   const manques = (S) => PARTS.map((p) => Math.max(0, besoin(S, p.id) - S.stock[p.id])); // lots à acheter, pièce par pièce
   function versPlan(S) { if (S.phase !== 'embauche' || S.coop) return false; S.phase = 'plan'; S.plan = planPayable(S); return true; }
-  const attenduK = (S, id) => (id === S.tension ? 1.15 : id === S.abonde ? 0.92 : 1.02); // prix probable à la criée, en multiple du cours
-  const devisPieces = (S, L) => L.reduce((s, id) => s + Math.max(0, besoin(S, id) - S.stock[id]) * tarif(S, id) * remiseP(S, id) * attenduK(S, id), 0);
+  const devisPieces = (S) => PARTS.reduce((s, p) => s + Math.max(0, besoin(S, p.id) - S.stock[p.id]) * tarif(S, p.id) * remiseP(S, p.id), 0);
   function planPayable(S) { // le plan proposé tient dans la caisse : mieux vaut moins d'ordinateurs que trois pièces sur quatre
-    const P = planSouhaite(S), av = S.plan, T = PARTS.map((p) => p.id); for (let k = 20; k >= 0; k--) { S.plan = {}; for (const m in P) S.plan[m] = Math.floor((P[m] * k) / 20); if (devisPieces(S, T) <= Math.max(0, S.cash) * 0.85) break; } const R = S.plan; S.plan = av; return R;
+    const P = planSouhaite(S), av = S.plan; for (let k = 20; k >= 0; k--) { S.plan = {}; for (const m in P) S.plan[m] = Math.floor((P[m] * k) / 20); if (devisPieces(S) <= Math.max(0, S.cash) * 0.85) break; } const R = S.plan; S.plan = av; return R;
   }
-  const reserve = (S) => (S.phase === 'achats' ? devisPieces(S, criees(S).slice(S.encheres + 1)) : 0); // à garder pour les ventes suivantes
   const surplus = (S) => { const P = S.plan; if (!P) return { n: 0, gain: 0 }; return PARTS.reduce((s, p) => { const n = Math.max(0, S.stock[p.id] - pieces(P, p.id)); return { n: s.n + n, gain: s.gain + Math.round(n * tarif(S, p.id) * 0.6) }; }, { n: 0, gain: 0 }); };
   function revendrePieces(S) { // dernier recours : les pièces en trop repartent à 60 % du cours
     const x = surplus(S); if (S.phase !== 'production' || S.produit || !x.n) return 0; PARTS.forEach((p) => { const n = Math.max(0, S.stock[p.id] - pieces(S.plan, p.id)); if (n) { S.val[p.id] = Math.max(0, S.val[p.id] * (1 - n / S.stock[p.id])); S.stock[p.id] -= n; } }); mouvement(S, 'achats', x.gain); return x.gain;
   }
   function retourEquipe(S) { if (S.phase !== 'plan') return false; S.phase = 'embauche'; S.plan = null; return true; }
   function sauterEncheres(S) { // les concurrents achètent sans nous ; ce qui manque viendra du grossiste
-    if (S.phase !== 'plan') return false; achatMarche(S); const C = criees(S); S.rivaux.forEach((v) => C.forEach((p) => { v.stock[p] = Math.max(v.stock[p], Math.ceil(v.cap)); })); S.phase = 'production'; // pas de criée : la pièce en tension viendra du grossiste
+    if (S.phase !== 'plan') return false; versAchats(S); while (S.phase === 'achats') fermerEnchere(S);
     if (!taille(S.plan)) { S.produit = { n: 0, plan: vide(), cad: 'norm', cout: 0, main: { passe: 1 } }; versVentes(S); } return true;
   }
-  // --- La Criée. Les quatre pièces chaque mois, mais jamais la même rareté : l'une manque (annoncée un mois avant), une autre abonde
-  const criees = (S) => { if (!S.tension) S.tension = 'cpu'; if (!S.tensionSuiv) S.tensionSuiv = 'gpu'; return S.rivaux.some((v) => !v.filiale) ? PARTS.map((p) => p.id) : []; }; // sans rival, tout s'achète au cours
-  // Lots surprise, une ou deux fois par an : même horloge, une règle changée
-  const LOTS = { presse: ['Vente pressée', 'Le vendeur est pressé : le prix descend deux fois plus vite.'], palette: ['Palette unique', 'Un seul lot, un seul gagnant. Le premier qui craque emporte tout.'], mystere: ['Caisses mystère', 'Environ 25 % moins cher, mais une caisse sur cinq est vide.'] };
-  function tirerTension(S) { // plutôt une pièce dont le cours s'agite, jamais deux fois de suite la même
-    const pris = (x) => { const L = PARTS.map((p) => p.id).filter((p) => !x.includes(p)), c = L.find((p) => mod(S, p) > 1.15); return c && rnd(S) < 0.6 ? c : L[int(S, 0, L.length - 1)]; };
-    S.tension = S.tensionSuiv || pris([]); S.spec = null;
-    if (S.mois >= 4 && S.mois - (S.specM || 0) >= 5 && rnd(S) < 0.35) { const L = Object.keys(LOTS).filter((k) => k !== S.specD); S.spec = S.specD = L[int(S, 0, L.length - 1)]; S.specM = S.mois; }
-    S.tensionSuiv = pris([S.tension]); S.abonde = rnd(S) < 0.7 ? pris([S.tension, rnd(S) < 0.5 ? S.tensionSuiv : S.tension]) : null;
+  function tirerSurprises(S) { // le lot surprise du mois prochain, s'il y en a un
+    S.spec = null; if (S.mois >= 3 && S.mois - (S.specM || 0) >= 5 && rnd(S) < 0.35) { const L = Object.keys(LOTS).filter((k) => k !== S.specD); S.spec = S.specD = L[int(S, 0, L.length - 1)]; S.specM = S.mois; S.specP = PARTS[int(S, 0, PARTS.length - 1)].id; }
   }
-  const prixMarche = (S, id) => Math.round(tarif(S, id) * remiseP(S, id));
-  const devisMarche = (S) => { const C = criees(S); return PARTS.filter((p) => !C.includes(p.id)).reduce((s, p) => s + Math.max(0, besoin(S, p.id) - S.stock[p.id]) * prixMarche(S, p.id), 0); };
-  function entrer(S, id, n, pu) { S.stock[id] += n; S.val[id] += n * pu; S.lotsAch[id] = (S.lotsAch[id] || 0) + n; mouvement(S, 'achats', -n * pu); }
-  function achatMarche(S) { // le reste du plan, d'un coup ; si la caisse ne suffit pas, tout est réduit en proportion
-    const C = criees(S), tot = devisMarche(S), k = tot > S.cash ? Math.max(0, S.cash) / tot : 1;
-    PARTS.forEach((p) => { S.rivaux.forEach((v) => { if (!C.includes(p.id) || v.filiale) v.stock[p.id] = Math.max(v.stock[p.id], Math.ceil(v.cap * 1.05)); }); if (C.includes(p.id)) return; const n = Math.floor(Math.max(0, besoin(S, p.id) - S.stock[p.id]) * k); if (n > 0) entrer(S, p.id, n, prixMarche(S, p.id)); });
+  // Enchères. Le prix descend, chaque achat le fait un peu remonter, et sous ZONE le vendeur peut partir à tout moment avec ce qui reste.
+  // Chaque concurrent a un style dominant, et une fois sur quatre il fait autre chose.
+  const PAS = (HAUT - PLANCHER) / STEPS, ZONE = 0.88, r3 = (x) => Math.round(x * 1000) / 1000;
+  const STYLES = [['miettes', 'rafle', 'tard'], ['ombre', 'miettes', 'tard'], ['deux', 'rafle', 'tard'], ['moitie', 'deux', 'tard']];
+  function planRival(S, v, i, b, ecart) { // achats prévus : q caisses quand le prix passe sous s
+    const A = v.agro + ecart, e = (c, d) => r3(A * (c + between(S, -d, d))), st = STYLES[i] || STYLES[2], style = v.filiale ? 'deux' : rnd(S) < 0.74 ? st[0] : st[int(S, 1, 2)], h = (S.habit || []).slice(-4);
+    if (style === 'rafle') return [style, [{ s: e(1.14, 0.08), q: b }]];
+    if (style === 'tard') return [style, [{ s: e(0.9, 0.05), q: b }]];
+    if (style === 'miettes') { const q = Math.max(1, Math.round(b / 7)), s0 = e(1.1, 0.08), L = []; for (let n = b, k = 0; n > 0; n -= q, k++) L.push({ s: r3(s0 - k * 0.045), q: Math.min(q, n) }); return [style, L]; }
+    if (style === 'moitie') return [style, [{ s: e(1.02, 0.09), q: -1 }, { s: e(0.9, 0.04), q: b }]];
+    if (style === 'ombre') { const m = h.reduce((a, x) => a + x, 0) / (h.length || 1); return h.length >= 3 && Math.max(...h) - Math.min(...h) < 0.16 ? ['suit', [{ s: r3(Math.min(1.4, m + between(S, 0.02, 0.07))), q: b }]] : [style, [{ s: e(0.99, 0.08), q: b }]]; }
+    const s = e(1.03, 0.08); return [style, [{ s, q: Math.ceil(b / 2) }, { s: r3(s - between(S, 0.06, 0.16)), q: b - Math.ceil(b / 2) }]];
   }
-  const H0 = 1.5, B0 = 0.8, PAS0 = 0.02, r2 = (x) => Math.round(x * 1000) / 1000;
-  function ouvrirEnchere(S) { // riv : besoin en caisses, zone de prix visible [bas, haut], seuil caché dedans
-    const id = criees(S)[S.encheres], rare = id === S.tension, spec = rare ? S.spec || null : null, pal = spec === 'palette', p = part(id), dec = spec === 'mystere' ? 0.75 : 1, ref = tarif(S, id) * dec, N = niv(S), dur = N.agro - 1, manque = Math.max(0, besoin(S, id) - S.stock[id]);
-    const veut = S.rivaux.map((v) => (v.filiale ? 0 : Math.max(0, Math.ceil(v.cap * 1.05) - v.stock[id]))), somme = veut.reduce((a, b) => a + b, 0), u = Math.max(1, serie(pal ? manque / 9 : (somme + manque) / 28)), P = Math.max(1, Math.ceil(manque / u));
-    const x = rnd(S), ratio = S.mois === 1 ? (rare ? 0.78 : 0.92) : rare ? 0.55 + 0.15 * x : id === S.abonde ? 1.05 + 0.1 * x : 0.78 + 0.16 * x, t = 1 - ratio, riv = [];
-    S.rivaux.forEach((v, i) => {
-      const b = pal ? (veut[i] ? 1 : 0) : Math.round(veut[i] / u); if (v.filiale || b < 1) return; let c, l, lu = false;
-      if (i === 0) { c = 0.84 + 0.2 * t + between(S, -0.08, 0.08); l = 0.1; } else if (i === 2) { c = 0.9 + 0.35 * t + between(S, -0.06, 0.06); l = 0.03; }
-      else if (i === 3) { c = 0.92 + 0.09 * (S.faim || 0) + 0.25 * t; l = 0.04; }
-      else { c = 0.94 + 0.3 * t + between(S, -0.07, 0.07); l = 0.07; const h = (S.habit || []).slice(-3); if (S.mois >= 5 && h.length === 3) { const m = h.reduce((a, q) => a + q) / 3, sd = Math.sqrt(h.reduce((a, q) => a + (q - m) ** 2, 0) / 3); if (sd < 0.06) { c = Math.min(1.3, Math.max(0.9, m + 0.06)); l = 0.02; lu = true; } } }
-      c += dur; riv.push({ i, besoin: b, veut: b, bas: r2(c - l), haut: r2(c + l), seuil: r2(c - l + 2 * l * rnd(S)), main: 0, on: false, t: 0, pris: 0, lu, bluff: S.mois >= 4 && ((i === 0 && rnd(S) < 0.4) || (i === 1 && rnd(S) < 0.5)) ? 1 : 0, paye: 0 });
+  function ouvrirEnchere(S) { // u = lots par caisse : les caisses grossissent avec le marché, leur nombre reste lisible
+    const p = PARTS[S.encheres], spec = S.spec && S.specP === p.id ? S.spec : null, pal = spec === 'palette', dec = spec === 'mystere' ? 0.75 : 1, ref = r100(tarif(S, p.id) * dec), N = niv(S), bes = Math.max(0, besoin(S, p.id)), manque = Math.max(0, bes - S.stock[p.id]);
+    const veut = S.rivaux.map((r) => Math.max(0, Math.ceil(r.cap * 1.05) - r.stock[p.id])), somme = veut.reduce((a, b) => a + b, 0), u = Math.max(1, serie(pal ? Math.max(manque, somme / 4) / 12 : (somme + bes) / 55));
+    const auc = { id: p.id, ref, u, spec, dec, pas: 0, k: HAUT, prix: r100(ref * HAUT), total: 0, reste: 0, moi: 0, vides: 0, paye: 0, eux: S.rivaux.map(() => 0), qui: [], riv: [], res: [], rebond: 0, prem: null, depart: r3(ZONE - (ZONE - PLANCHER) * Math.sqrt(rnd(S))), panique: between(S, 0.28, 0.45), clos: false, fin: '' };
+    S.rivaux.forEach((r, i) => {
+      const malin = !r.filiale && manque > bes * 0.5 && rnd(S) < N.ruse ? 0.06 : 0, b = Math.round(veut[i] / u); // il a vu que cette pièce vous manque
+      if (b > 0) { const [style, plan] = planRival(S, r, i, b, malin); auc.riv.push({ i, style, plan, main: 0, prise: 0, leurre: 0, bluff: !r.filiale && S.mois >= 4 && rnd(S) < [0.35, 0.45, 0, 0.12][i] ? r3(plan[0].s + between(S, 0.1, 0.22)) : 0 }); }
+      // si le prix devient intéressant, les concurrents font des réserves
+      if (!r.filiale && !pal) for (let k = 0, n = int(S, 0, Math.ceil((r.cap * 0.4) / u)); k < n; k++) auc.res.push({ i, s: between(S, 0.7, 0.92) });
     });
-    const k0 = spec ? H0 : S.mois === 1 || !riv.length ? H0 - 0.1 : r2(Math.min(H0, Math.max(...riv.map((v) => v.haut)) + 0.14)); // l'horloge part juste au-dessus des rivaux : pas de temps mort
-    const dem = P + riv.reduce((a, v) => a + v.besoin, 0), lot = pal ? Math.ceil(P * between(S, 1, 1.3)) : Math.max(4, Math.round(dem * ratio));
-    S.auc = { id: p.id, ref, u, P, spec, dec, pasK: spec === 'presse' ? 2 * PAS0 : PAS0, vides: 0, pas: 0, k: k0, prix: r100(ref * k0), total: lot, reste: lot, dem, moi: 0, paye: 0, eux: S.rivaux.map(() => 0), qui: [], riv, rebond: 0, prem: null, clos: false, fin: '' }; return S.auc;
+    auc.res.sort((a, b) => b.s - a.s); const arrive = (S.news.lot && S.news.lot[p.id]) || 1;
+    auc.total = auc.reste = pal ? Math.max(4, Math.ceil((Math.max(manque, somme / 4) / u) * between(S, 1, 1.25))) : Math.max(8, Math.round(((somme * between(S, 0.9, 1.1) + bes * between(S, 1, 1.5)) * arrive) / u));
+    S.auc = auc; return auc;
   }
-  const auPlancher = () => false; // il n'y a plus de plancher où se servir tranquillement : trop bas, le vendeur remballe
-  function prendre(S, v, n) { const a = S.auc; n = Math.min(n, a.reste, v.besoin); if (n <= 0) return 0; a.reste -= n; v.besoin -= n; v.pris += n; v.paye += n * a.k; a.eux[v.i] += n; for (let q = 0; q < n; q++) a.qui.push(v.i); S.rivaux[v.i].stock[a.id] += n * a.u; return n; }
-  function battre(S) { // un battement ; renvoie les concurrents servis
-    const a = S.auc, servis = []; if (!a || a.clos || a.reste <= 0) return servis; a.pas++; const PAS = a.pasK, pal = a.spec === 'palette'; let vend = a.rebond; a.rebond = 0; a.k = r2(a.k - PAS);
-    for (const v of a.riv) {
-      if (v.besoin <= 0) { v.main = 0; continue; } const av = a.reste, id = v.i;
-      if (!pal && id === 0 && a.reste <= 0.4 * a.total) { v.main = 0; v.on = true; vend += prendre(S, v, v.besoin); } // Nova panique quand le lot se vide
-      else if (!v.on) {
-        if (v.bluff && a.k - 2 * PAS <= v.haut + 0.05) { if (v.main > 0) { if (--v.main === 0) v.bluff = 0; } else v.main = 3; } // il lève la main, puis la baisse
-        else if (a.k <= v.seuil) { v.on = true; v.main = 0; v.t = 0; } else if (a.k - 2 * PAS <= v.seuil) v.main = 2;
-      }
-      if (pal && v.on) { v.besoin = a.reste; vend += prendre(S, v, a.reste); }
-      else if (v.on && v.besoin > 0 && !(id === 0 && av > a.reste)) {
-        if (id === 2) { if (v.t === 0 || v.t === 3) vend += prendre(S, v, Math.ceil(v.veut / 2)); } else if (id === 0) { if (v.t % 2 === 0) vend += prendre(S, v, 1); } else if (id === 1) vend += prendre(S, v, v.besoin); else if (v.t === 0) { const q = Math.ceil(a.reste / 2); v.besoin = Math.max(v.besoin, Math.min(q, Math.ceil(v.veut * 1.5))); vend += prendre(S, v, q); }
-        v.t++;
-      }
-      if (!pal && id !== 3 && a.k <= 0.88 && a.reste > 0) { v.besoin = Math.max(1, v.besoin); vend += prendre(S, v, 1); } // à ce prix-là, tout le monde fait des réserves
-      if (a.reste < av) servis.push(id); if (a.reste <= 0) break;
+  const auPlancher = () => false; // le vendeur ne brade plus ce qui reste : il repart avec
+  function battre(S) { // un battement d'horloge ; renvoie les concurrents servis
+    const a = S.auc, servis = []; if (!a || a.clos || a.reste <= 0) return servis;
+    const pas = PAS * (a.spec === 'presse' ? 2 : 1), pal = a.spec === 'palette'; let vend = a.rebond; a.rebond = 0; a.pas++; a.k = r3(Math.max(PLANCHER, a.k - pas));
+    const prend = (i, q) => { q = Math.min(q, a.reste); if (q <= 0) return; a.reste -= q; a.eux[i] += q; vend += q; for (let n = 0; n < q; n++) a.qui.push(i); S.rivaux[i].stock[a.id] += q * a.u; servis.push(i); };
+    for (const v of a.riv) { // trois battements avant d'acheter, il lève la main ; un bluffeur la lève aussi pour rien
+      if (a.reste <= 0) break; const L = v.plan[0]; if (!L) { v.main = 0; continue; }
+      if (v.i === 0 && v.style === 'miettes' && v.prise && a.reste <= a.panique * a.total) { prend(0, v.plan.reduce((s, x) => s + x.q, 0)); v.plan = []; v.main = 0; continue; } // Nova panique quand le lot se vide
+      if (a.k <= L.s) { v.plan.shift(); v.prise++; v.main = 0; prend(v.i, pal ? a.reste : L.q < 0 ? Math.min(Math.ceil(a.reste / 2), Math.ceil(v.plan[0].q * 1.6)) : L.q); if (L.q < 0 && v.plan[0]) v.plan[0].q = Math.max(0, v.plan[0].q - a.eux[v.i]); if (v.plan[0] && !v.plan[0].q) v.plan = []; }
+      else if (a.k - 3 * pas <= L.s && !(v.style === 'miettes' && v.prise)) v.main = 1;
+      else if (v.bluff && a.k <= v.bluff) { v.main = 1; if (++v.leurre > 3) { v.bluff = 0; v.main = 0; } } else v.main = 0;
     }
-    if (vend) a.k = r2(Math.min(H0, a.k + Math.min(0.06, 0.01 * vend))); a.prix = r100(a.ref * a.k);
-    if (a.reste > 0 && a.k <= B0) { a.clos = true; a.fin = 'remballe'; } return servis;
+    while (a.res.length && a.reste > 0 && a.res[0].s >= a.k) prend(a.res.shift().i, 1);
+    if (vend && a.reste > 0) a.k = r3(Math.min(HAUT, a.k + Math.min(0.07, (0.4 * vend) / a.total))); a.prix = r100(a.ref * a.k);
+    if (a.reste > 0 && a.k <= a.depart) { a.clos = true; a.fin = 'parti'; } return servis;
   }
+  // L'enchère finit quand tout est vendu, quand le vendeur s'en va, ou quand le joueur quitte la salle
   const encherefinie = (S) => !S.auc || S.auc.clos || S.auc.reste <= 0;
   const cout1 = (S) => Math.round(S.auc.prix * remiseP(S, S.auc.id));
-  function acheter(S, n) { // n en caisses ; nos achats font aussi remonter l'aiguille
+  function acheter(S, n) { // n en caisses ; nos achats font aussi remonter le prix
     const a = S.auc; if (!a || encherefinie(S)) return 0;
     const c = cout1(S), q = a.u; if (a.spec === 'palette' && n > 0) n = S.cash >= a.reste * c * q ? a.reste : 0; n = Math.min(n, a.reste, Math.floor(S.cash / (c * q))); if (n <= 0) return 0;
-    a.reste -= n; a.moi += n; a.rebond += n; for (let k = 0; k < n; k++) a.qui.push('moi'); if (a.k <= 0.97) avance(S, 'affaire', n * q); if (a.prem === null) a.prem = a.k;
-    a.paye += n * q * c; let vide0 = 0; if (a.spec === 'mystere') for (let k = 0; k < n; k++) if (rnd(S) < 0.2) vide0++;
-    a.vides += vide0; if (vide0 < n) entrer(S, a.id, (n - vide0) * q, (n * c) / (n - vide0)); else mouvement(S, 'achats', -n * q * c); return n;
+    a.reste -= n; a.moi += n; a.rebond += n; for (let k = 0; k < n; k++) a.qui.push('moi'); if (a.k * a.dec <= 0.9) avance(S, 'affaire', n * q); if (a.prem === null) a.prem = a.k;
+    let vide0 = 0; if (a.spec === 'mystere') for (let k = 0; k < n; k++) if (rnd(S) < 0.2) vide0++; a.vides += vide0; const bon = (n - vide0) * q;
+    a.paye += n * q * c; S.lotsAch[a.id] = (S.lotsAch[a.id] || 0) + bon; S.stock[a.id] += bon; if (bon) S.val[a.id] += n * q * c; mouvement(S, 'achats', -n * q * c); return n;
   }
-  function lireSalle(S, marge, besoinC) { // ce qu'un bon lecteur déduit de l'écran : restera-t-il assez de caisses après le prochain battement ?
-    const a = S.auc, pro = a.k - a.pasK; if (a.spec === 'palette') return a.riv.some((v) => v.besoin > 0 && (v.on || v.main === 1 || pro <= v.bas + (v.haut - v.bas) * marge + 1e-9)); let risque = 0; for (const v of a.riv) { if (v.besoin <= 0) continue; const s = v.bas + (v.haut - v.bas) * marge; if (v.on || v.main === 1 || pro <= s + 1e-9) risque += v.i === 3 && !v.on ? Math.ceil(a.reste / 2) : v.i === 0 && a.reste > 0.4 * a.total ? 1 : v.i === 2 ? Math.ceil(v.veut / 2) : v.besoin; }
-    if (pro <= 0.88) risque += 3; if (a.reste - risque <= 0.4 * a.total) { const n = a.riv.find((v) => v.i === 0); if (n) risque += n.besoin; } return a.reste - risque < besoinC;
+  function risqueSalle(S) { // caisses menacées au prochain battement, d'après les mains levées et les habitudes de chacun
+    const a = S.auc; return a.riv.reduce((s, v) => { if (!v.main) return s; return s + (a.spec === 'palette' ? a.reste : v.i === 3 ? Math.ceil(a.reste / 2) : Math.ceil((a.total / (a.riv.length + 1)) * (v.i === 2 ? 0.5 : v.i === 0 ? 0.3 : 0.8))); }, 0);
   }
-  function cloreEnchere(S) { while (!encherefinie(S)) battre(S); if (S.auc) S.auc.clos = true; }
-  function fermerEnchere(S) {
-    cloreEnchere(S); const a = S.auc; if (a) { const T = a.riv.find((v) => v.i === 3); if (T && a.id === S.tension) S.faim = T.pris < 0.6 * T.veut ? Math.min(3, (S.faim || 0) + 1) : 0; if (a.prem !== null) S.habit = [...(S.habit || []), a.prem].slice(-3); }
-    S.auc = null; S.encheres++; suiteCriee(S);
+  function cloreEnchere(S) { if (S.auc) S.auc.clos = true; }
+  function fermerEnchere(S) { // les concurrents finissent leurs achats entre eux, puis on passe à la pièce suivante
+    const a = S.auc; if (a) { if (a.prem !== null) S.habit = [...(S.habit || []), a.prem].slice(-4); if (!a.riv.some((v) => v.prise) || a.clos) { a.riv.forEach((v) => { const r = S.rivaux[v.i]; r.stock[a.id] = Math.max(r.stock[a.id], Math.ceil(r.cap * 0.95)); }); } }
+    S.auc = null; S.encheres++;
+    if (S.encheres >= PARTS.length) S.phase = 'production'; else ouvrirEnchere(S);
   }
-  function suiteCriee(S) { const C = criees(S); while (S.encheres < C.length && besoin(S, C[S.encheres]) <= S.stock[C[S.encheres]]) { S.rivaux.forEach((v) => { v.stock[C[S.encheres]] = Math.max(v.stock[C[S.encheres]], Math.ceil(v.cap)); }); S.encheres++; } if (S.encheres >= C.length) S.phase = 'production'; else ouvrirEnchere(S); } // rien à acheter : on ne va pas à la criée
-  // Ce qu'il faut savoir ce mois-ci, une seule nouveauté à la fois
-  const leconCriee = (S) => ({ 1: 'La bande de chaque rival montre à quel prix il achètera. S’il n’y en a pas pour tout le monde, passez juste avant lui.', 2: 'Nova achète caisse par caisse, mais rafle tout dès que le lot passe la ligne rouge.', 3: 'Chaque caisse vendue fait remonter l’aiguille, les vôtres aussi.', 4: 'Une main levée annonce un achat. Mais Nova et Kilobit bluffent parfois.', 5: 'Kilobit observe vos prix. Si vous achetez toujours au même moment, il passera juste devant.', 8: 'Titan prend la moitié du lot d’un coup. Plus il a faim, plus il achète tôt.', 6: 'Une pièce abonde ? Prenez-en d’avance : le plan vous dit laquelle manquera le mois prochain.' })[S.mois] || '';
+  // Une seule chose à apprendre à la fois
+  const lecon = (S) => ({ 1: 'Le prix baisse sans arrêt. Achetez avant les concurrents, mais pas trop tôt. Dans la zone rouge, le vendeur peut partir avec ce qui reste.', 2: 'Une main levée, et ce concurrent achète dans la seconde.', 3: 'Chaque achat fait un peu remonter le prix, les vôtres aussi.', 4: 'Nova et Kilobit lèvent parfois la main pour rien, juste pour vous faire craquer.', 5: 'Kilobit observe à quel prix vous achetez. Changez d’habitudes, ou il passera devant vous.', 9: 'Titan aime prendre la moitié du lot d’un coup. Quand il lève la main, il ne plaisante pas.' })[S.mois] || '';
 
   // --- Production
   const parOuvrier = (S) => [3, 4, 6, 8, 10][nivA(S, 'chaine')] * echU(S);
@@ -749,8 +754,8 @@
     return A;
   }
   function depannage(S, plan) { // pièces manquantes pour ce plan, au prix fort
-    const C = S.coop || !S.tension ? [] : criees(S), kt = [1.5, 1.4, 1.3, 1.25][nivA(S, 'depot')] - (S.rivaux[2].filiale ? 0.1 : 0), k = S.rivaux[2].filiale ? 1 : [DEPANNAGE, 1.3, 1.15, 1.05][nivA(S, 'depot')];
-    const l = PARTS.map((p) => ({ p, n: Math.max(0, pieces(plan, p.id) - S.stock[p.id]), pu: r100(tarif(S, p.id) * (C.includes(p.id) ? (p.id === S.tension ? (S.spec === 'palette' ? Math.min(kt, 1.25) : kt) : Math.max(k, kt - 0.15)) : k) * (1 - 0.06 * avantage(S, 'f_' + p.id))) })).filter((x) => x.n);
+    const k = S.rivaux[2].filiale ? 1 : [DEPANNAGE, 1.3, 1.15, 1.05][nivA(S, 'depot')];
+    const l = PARTS.map((p) => ({ p, n: Math.max(0, pieces(plan, p.id) - S.stock[p.id]), pu: r100(tarif(S, p.id) * k * (1 - 0.06 * avantage(S, 'f_' + p.id))) })).filter((x) => x.n);
     return { liste: l, cout: l.reduce((s, x) => s + x.n * x.pu, 0) };
   }
   function produire(S, plan, idCad) {
@@ -980,9 +985,9 @@
   }
   function continuer(S) { if (S.fin && S.fin !== 'faillite') { while (S.mois >= S.limite) S.limite += 12; S.fin = null; } }
   function versJournal(S) { // tire l'actualité du mois suivant
-    if (S.phase !== 'bilan' || S.fin) return;
+    if (S.phase !== 'bilan' || S.fin) return; if (!S.coop) tirerSurprises(S);
     let i; do i = int(S, 0, NEWS.length - 1); while (S.dernieres.includes(i) || S.mois + 1 < (NEWS[i].des || 0));
-    S.dernieres = [i, ...S.dernieres].slice(0, 7); S.news = { ...NEWS[i], x: texte(S, NEWS[i].x) }; for (const k of ['cash', 'sin']) if (S.news[k]) S.news[k] = Math.sign(S.news[k]) * deux(Math.abs(S.news[k]) * echE(S));
+    S.dernieres = [i, ...S.dernieres].slice(0, 7); S.news = { ...NEWS[i], x: texte(S, NEWS[i].x) }; if (!S.coop && S.mois >= 2 && S.mois - (S.penM || -9) >= 3 && rnd(S) < 0.25) { const L = PENURIES.filter((p) => p.t !== S.penD && (!p.titan || (S.rivaux[3] && !S.rivaux[3].filiale))), p = L[int(S, 0, L.length - 1)]; S.news = { ...p }; S.penD = p.t; S.penM = S.mois; } for (const k of ['cash', 'sin']) if (S.news[k]) S.news[k] = Math.sign(S.news[k]) * deux(Math.abs(S.news[k]) * echE(S));
     if (!S.coop && S.mois + 1 >= 23 && (S.mois + 1 - 13) % 10 === 0) { const g = (S.mois + 1 - 13) / 10, x = ['Les PC de l’an dernier font déjà grise mine. Les clients veulent plus vite, plus grand, plus beau.', 'Des écrans plus grands, des puces deux fois plus rapides. Gérard parle de magie noire.', 'Les joueurs campent devant les magasins. Les anciens modèles finissent en table basse.'][(g - 1) % 3]; S.news = { t: `Génération ${ROMAIN[Math.min(7, g - 1)]} : les ordinateurs font un bond`, x, dem: 1.15 }; }
     else if (!S.coop && climat(S).dernier === S.mois) S.news = { t: climat(S).sec ? 'Krach surprise à la Bourse' : 'Krach à la Bourse', x: (climat(S).sec ? 'Personne ne l’avait vu venir, pas même les experts. ' : '') + 'Les cours s’effondrent et les clients attendent de voir. Pour qui a gardé de l’argent, c’est le moment des bonnes affaires.', dem: 0.85 };
     else if (S.parts && S.parts[0] > 28 && rnd(S) < niv(S).guerre) { const L = S.rivaux.filter((r) => !r.filiale), r = L[int(S, 0, L.length - 1)]; if (r) S.news = { t: `${r.nom} casse ses prix`, x: 'Vous devenez trop gros à son goût. Pour garder vos clients, il faut baisser vos prix ce mois-ci.', prix: 0.92 }; } S.phase = 'journal'; S.dil = null;
@@ -1006,7 +1011,7 @@
       for (const k of ['cap', 'dem', 'prix']) if (e[k]) S.news[k] = (S.news[k] || 1) * e[k];
       if (e.pieces) PARTS.forEach((p) => { S.stock[p.id] += e.pieces; S.val[p.id] += Math.round((14000 * echE(S) * p.base) / 8500); });
     }
-    Object.assign(S, { phase: 'embauche', achM: {}, lotsAch: {}, vm: vide(), vc: vide(), parClient: {}, encheres: 0, auc: null, produit: null, pub: null, offres: null, iOffre: 0, vendus: 0, ca: 0, coutVendus: 0, recrues: {}, express: 0, plan: null, cr: [] }); nouveauDefi(S); proposer(S); if (!S.coop) { monterRang(S); offresObl(S); tirerAnnonces(S); passerOrdres(S); tirerAffaire(S); tirerTension(S); }
+    Object.assign(S, { phase: 'embauche', achM: {}, lotsAch: {}, vm: vide(), vc: vide(), parClient: {}, encheres: 0, auc: null, produit: null, pub: null, offres: null, iOffre: 0, vendus: 0, ca: 0, coutVendus: 0, recrues: {}, express: 0, plan: null, cr: [] }); nouveauDefi(S); proposer(S); if (!S.coop) { monterRang(S); offresObl(S); tirerAnnonces(S); passerOrdres(S); tirerAffaire(S); }
   }
   // Le conseil : lit la situation et propose au plus trois actions concrètes
   function conseils(S) {
@@ -1088,16 +1093,19 @@
     const cout = PARTS.reduce((s, p) => s + Math.max(0, pieces(P, p.id) - S.stock[p.id]) * tarif(S, p.id), 0), k = Math.min(1, cap / Math.max(1, taille(P)), cout ? Math.max(0, S.cash * 0.92) / cout : 1); if (k < 1) for (const m in P) P[m] = Math.floor(P[m] * k); return P;
   }
   function achatAgent(S) {
-    const g = S.agents.achat, n = agent(S, 'achat'), dispo0 = Math.max(0, S.cash) * (g.budget / 100), C = criees(S); let pris = 0, paye = 0, ref = 0; const poids = (i) => C.slice(i).reduce((s, id) => s + Math.max(0, besoin(S, id) - S.stock[id]) * tarif(S, id), 0) || 1; versAchats(S);
+    const g = S.agents.achat, n = agent(S, 'achat'), bes = manques(S), tot = PARTS.reduce((s, p, i) => s + bes[i] * tarif(S, p.id), 0) || 1, bud = Math.max(0, S.cash) * (g.budget / 100); let pris = 0, paye = 0, ref = 0; versAchats(S);
     while (S.phase === 'achats') {
-      const a = S.auc, plaf = a.ref * (g.max / 100), part1 = Math.max(0, dispo0 - paye) * Math.min(1, (Math.max(0, besoin(S, a.id) - S.stock[a.id]) * tarif(S, a.id) * 1.1) / poids(S.encheres)); let need = Math.max(0, Math.ceil((besoin(S, a.id) - S.stock[a.id]) / a.u)); const bes = need;
-      const ach = (q) => { if (a.spec === 'palette' && a.reste * a.u * cout1(S) > part1) return 0; const v0 = a.vides, x = acheter(S, Math.min(q, need, Math.floor((part1 - a.paye) / (cout1(S) * a.u)))); need -= x - (a.vides - v0); return x; };
-      while (!encherefinie(S)) { // niveau 1 : prix fixe ; niveau 2 : surveille le stock ; niveau 3 : lit la salle
-        if (need > 0 && cout1(S) <= plaf * (n === 1 ? 1 : 1.12)) { if (n === 1 ? a.k <= 1.04 && rnd(S) < 0.7 : n === 2 ? a.reste <= bes * 1.6 : lireSalle(S, 0.75, need)) ach(need); } battre(S);
+      const a = S.auc, i = S.encheres, plaf = (a.ref * g.max) / 100, part = bud * Math.max(0.1, (bes[i] * tarif(S, a.id)) / tot); let need = Math.ceil(bes[i] / a.u);
+      const ach = (q) => { if (a.spec === 'palette' && a.reste * a.u * cout1(S) > part) return 0; const v0 = a.vides, x = acheter(S, Math.min(q, need, Math.floor((part - a.paye) / (cout1(S) * a.u)))); need -= x - (a.vides - v0); return x; };
+      while (!encherefinie(S)) {
+        battre(S); if (need <= 0 || cout1(S) > plaf || encherefinie(S)) continue;
+        if (n === 3) { if (a.k <= ZONE + 0.02 || a.reste - risqueSalle(S) < need + 1) ach(need); }
+        else if (n === 2) { if (a.reste < need * 1.8 + 5 || a.k < 0.9) ach(Math.ceil(need / 2)); }
+        else if (rnd(S) < 0.5) ach(Math.ceil(need / 3));
       }
-      pris += (a.moi - a.vides) * a.u; paye += a.paye; ref += (a.moi - a.vides) * a.u * (a.ref / a.dec); fermerEnchere(S);
+      pris += (a.moi - a.vides) * a.u; paye += a.paye; ref += ((a.moi - a.vides) * a.u * a.ref) / a.dec; fermerEnchere(S);
     }
-    S.cr.push(['achat', pris ? `${fr(pris * 10)} pièces gagnées aux enchères, à ${Math.round((paye / ref) * 100)} % du cours` : 'Rien de gagné aux enchères']);
+    S.cr.push(['achat', pris ? `${fr(pris * 10)} pièces achetées, ${Math.round((paye / ref) * 100)} % du cours` : 'Aucune pièce achetée']);
   }
   function usineAgent(S) {
     const n = agent(S, 'usine'), g = S.agents.usine; let P = S.plan && S.agents.achat.gros ? { ...S.plan } : planAuto(S); const cap = capacite(S);
@@ -1122,10 +1130,10 @@
   function enchainer(S, n) { // tous les agents actifs : plusieurs mois d'affilée, avec arrêt dès qu'une décision nous attend
     let k = 0, pourquoi = ''; while (k < n && !S.fin && tousAgents(S) && S.phase === 'embauche') { derouler(S); if (S.phase !== 'bilan') { pourquoi = 'La caisse est trop juste'; break; } k++; if (S.fin) break; const neuf = S.rd.faits.length || (S.ia && S.ia.neuf); versJournal(S); if (S.dil) choisir(S, 'b'); moisSuivant(S); if (S.affaire && S.affaire.k === 'raid') { pourquoi = 'Titan s’attaque à votre capital'; break; } if (S.affaire) repondreAffaire(S, 'rien'); if (S.licences.some((l) => !l.mode)) { pourquoi = 'Une licence vous attend au labo'; break; } if (neuf) { pourquoi = 'Le labo a trouvé quelque chose'; break; } if (S.staff.r && !S.rd.actif) { pourquoi = 'Vos chercheurs n’ont plus de projet'; break; } if (S.rivaux.length > 3 && S.news.t === TITAN.t) { pourquoi = 'Titan arrive'; break; } } return { k, pourquoi };
   }
-  function versAchats(S) { if (S.phase === 'embauche' || S.phase === 'plan') { achatMarche(S); S.phase = 'achats'; S.encheres = 0; suiteCriee(S); } }
+  function versAchats(S) { if (S.phase === 'embauche' || S.phase === 'plan') { S.phase = 'achats'; S.encheres = 0; ouvrirEnchere(S); } }
 
   root.Jeu = { GENRES, jugerContrat, genOk, nomGen, repere, vigueur, croitFiliale, combleFiliale, projFiliale, gainExclu, TECHS, niveauMarche, niveauNous, avanceTech, prixTech, faible, marchePlein, marchePC, emprise, CARACTERE, affaire, repondreAffaire, part1, TAILLES, RIVAUX_IA, PRENOMS, calcul, electricite, interne, vitesse, dureeIA, scorePrevu, scoreRival, installer, garderIA, garde, entrainer, marcheIA, partsIA, revenuIA, modeIA, retirerIA, fi, reglerFiliale, montantPret, preterFiliale, prixFiliale, ouvrirCapital, vendreFiliale, NOM_AG, agent, tousAgents, consigneAgent: consigne2, conseilAgents, suivreConseil, planAgent, derouler, enchainer, RD_MODELES, PUCES, ROMAIN, DUREE_LIC, PLATEAU, nivA, suiteA, nomA, remise, cherchee, connu, effectif, places, travaux, loyerLocaux, agrandirLocaux, reduireLocaux, coutDepart, virerTous, pointsRD, projets, projet, chercher, enFile, ventesFab, tauxLic, royaltie, forfait, licence: licencier2, primeur, planSouhaite, manques, versPlan, retourEquipe, sauterEncheres, planEquipe, agrandir, prixDirect, racheterDirect, budget, ouvrirDirect, acheterDirect, monterDirect, vendreDirect, clorDirect, cote, PARTS, JOBS, CADENCES, MODELES, PUBS, BUYERS, CLIENTS, AMELIS, NIVEAUX, TITRES, APPORTS, NEWS, DEFIS, DILEMMES, PHASES, STEPS, HAUT, PLANCHER, TAUX, PALIERS, echU, echE, texte, serie, deux, embauche, salaire, coutPub, coutAmeli, maxPret, decouvert, prixAssurance, encaissables, lotsDemandes, ouvertes, apercuPalier, monterPalier, secours, croissance, CAPITAL, SEUIL, PLAFOND, PRIME, DIVIDENDE, MAXSTAFF,
     creer, migrer, masse, loyer, charges, embaucher, licencier, ameliorer, emprunter, rembourser, ouverte, assurer, cours, cotes, irival, estFiliale, devis, maxAchat, acheterTitre, vendreTitre, portefeuille, prixOPA, peutOPA, titanFerme, opaLibre, mefiance, MEFIANCE, MOIS_OPA_TITAN, valeurFil, tranche, SAISIE, versEquipe, titre, limiteMois, plafond, avantage, fonda, causes, attendu, prevoirCours, regler, NOTES, TXO, offresObl, maxObl, acheterObl, vendreObl, totalObl, totalEmis, dette, maNote, tauxEmis, maxEmis, emettre, rembourserObl, RANGS, rang, cotesVues, estimer, reaction, climat, signe, risque, DIV_ACTION, valeurActivite, lancerOPA, filiales, valeur,
-    LOTS, criees, prixMarche, devisMarche, lireSalle, leconCriee, H0, B0, PAS0, versAchats, ouvrirEnchere, battre, besoin, auPlancher, encherefinie, cout1, acheter, cloreEnchere, fermerEnchere, capacite, parOuvrier, dispo, modele, demande, taille, pieces, planAuto, planUsine, planPayable, devisPieces, reserve, surplus, revendrePieces, depannage, produire, CONSIGNES, consigne, finTapis, versVentes, totalPC, valPC,
+    PENURIES, LOTS, ZONE, PAS, STYLES, lecon, risqueSalle, versAchats, ouvrirEnchere, battre, besoin, auPlancher, encherefinie, cout1, acheter, cloreEnchere, fermerEnchere, capacite, parOuvrier, dispo, modele, demande, taille, pieces, planAuto, planUsine, planPayable, surplus, revendrePieces, depannage, produire, CONSIGNES, consigne, finTapis, versVentes, totalPC, valPC,
     signer, livrable, livrer, lancerPub, volume, nbOffres, trier, deleguer, saturation, ouvrirVentes, offre, rentabilite, repondre, chanceNego, negocier, prevision, part3, partGroupe, cloturer, continuer, versJournal, choisir, moisSuivant, conseils, score, tarif, part };
 })(typeof module !== 'undefined' ? module.exports : window);

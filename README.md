@@ -33,8 +33,8 @@ Pour la coop, les téléphones se parlent directement (WebRTC, mise en relation 
 - Rachats : `grandeur` (taille), `mefiance` (× 1,8 par filiale), `opaLibre` (3 mois entre deux rachats), `titanFerme` (Titan avant le mois 25).
 - Rivaux : `CARACTERE`, une `affaire` au plus par mois (`tirerAffaire`, `repondreAffaire`). `S.raid` est l'attaque de Titan : à 50 %, la partie est perdue.
 - `NIVEAUX` : quatre niveaux de concurrents, valables en solo et en coop.
-- La Criée (solo) : `ouvrirEnchere`, `battre`. Quatre ventes par mois, comptées en caisses de `auc.u` lots. Une pièce manque (`S.tension`), une autre abonde (`S.abonde`). Chaque rival montre une bande de prix où se cache son seuil. `LOTS` : les lots surprise. `lireSalle` est ce que l'écran permet de déduire ; `tests/criee.js` vérifie qu'aucune recette fixe ne la bat.
-- `planUsine` complète le plan au grossiste, `reserve` dit quoi garder pour les ventes suivantes, `revendrePieces` évite de rester bloqué.
+- Enchères (solo) : `ouvrirEnchere`, `battre`, en caisses de `auc.u` lots. `STYLES` : chaque concurrent a un style dominant et s'en écarte une fois sur quatre. Il lève la main trois battements avant d'acheter, parfois pour bluffer. Chaque achat fait remonter le prix ; sous `ZONE`, le vendeur peut partir (`auc.depart`). `PENURIES` : les actualités qui raréfient une pièce (`lot`). `LOTS` : les lots surprise. `tests/encheres.js` compare les façons d'acheter.
+- `planUsine` complète le plan au grossiste, `revendrePieces` évite de rester bloqué.
 - Coop : un geste fabrique une « série » (`echelle` dans direct.js). Seul le temps limite la production.
 
 ## Tests

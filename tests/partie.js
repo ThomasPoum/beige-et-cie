@@ -15,9 +15,9 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       if (m === 1) { await a('bourse').click(); await shot('parts'); await a('fermer').click(); await a('conseil').click(); await a('fermer').click(); await a('labo').click(); await shot('labo'); await a('fermer').click(); }
       await a('plan').click(); await shot(`m${m}-plan`); await a('achats').click(); 
       for (let e = 0; e < 4; e++) { // achète tout dès que le prix passe sous 115 % du cours
-        if (!(await p.locator('[data-a=lancer]').count())) break; if (m === 1 && e === 0) await shot('criee-avant'); await a('lancer').click();
-        for (let i = 0; i < 90; i++) { await p.waitForTimeout(120); const k = await p.evaluate(() => { const s = window.App.S; return window.Jeu.encherefinie(s) ? 0 : s.auc.k; }); if (!k) break; if (k <= 1.15) { if (e < 2) await shot(`criee-${m}${e}`); const t = p.locator('[data-a=prendre][data-v=t]:enabled'); if (await t.count()) await t.click().catch(() => {}); if (await a('abandon').count()) await a('abandon').click(); break; } }
-        await p.waitForFunction(() => window.Jeu.encherefinie(window.App.S), null, { timeout: 30000 }); await p.waitForTimeout(800); if (e === 0) await shot(`criee-fin-${m}`); await a('suite').click(); await p.waitForTimeout(150); }
+        if (!(await p.locator('[data-a=lancer]').count())) break; if (m === 1 && e === 0) await shot('enchere-avant'); await a('lancer').click();
+        for (let i = 0; i < 90; i++) { await p.waitForTimeout(120); const k = await p.evaluate(() => { const s = window.App.S; return window.Jeu.encherefinie(s) ? 0 : s.auc.k; }); if (!k) break; if (k <= 1.15) { if (e < 2) await shot(`enchere-${m}${e}`); const t = p.locator('#acheter:enabled'); if (await t.count()) await t.click().catch(() => {}); await p.evaluate(() => { const s = window.App.S; while (!window.Jeu.encherefinie(s)) window.Jeu.battre(s); }); break; } }
+        await p.waitForFunction(() => window.Jeu.encherefinie(window.App.S), null, { timeout: 30000 }); await p.waitForTimeout(800); if (e === 0) await shot(`enchere-fin-${m}`); await a('suite').click(); await p.waitForTimeout(150); }
       await shot(`m${m}-usine`); await a('faire', 'bureau').count(); await a('produire').click(); await shot(`m${m}-produit`);
       if (await a('tapis').count()) { await a('tapis').click(); await shot('tapis');
         for (let i = 0; i < 9; i++) { // corrige chaque carton en lisant la fiche, comme un joueur

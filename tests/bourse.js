@@ -4,7 +4,7 @@ function partie(seed, strat, f) {
   const S = J.creer('x', seed, 'patron'); let P = 0, mois = 0, krachs = 0, avant = 0, net = 0; const val = [];
   for (; mois < 60; mois++) { // une petite société tourne en fond ; seul le portefeuille est mesuré
     S.bl = 5; S.cash = 1e9; S.staff = { o: 2 + Math.min(40, mois), c: 3 + (mois >> 1), a: 2 + (mois >> 1), r: 0, f }; S.locaux = 30; S.fin = null; S.raid = null;
-    strat(S, mois); const v0 = J.portefeuille(S), d0 = S.livre.dividendes; J.versAchats(S); while (S.phase === 'achats') { while (!J.encherefinie(S)) { const n = Math.ceil((J.besoin(S, S.auc.id) - S.stock[S.auc.id]) / S.auc.u); if (n > 0 && J.lireSalle(S, 0.7, n)) J.acheter(S, n); J.battre(S); } J.fermerEnchere(S); }
+    strat(S, mois); const v0 = J.portefeuille(S), d0 = S.livre.dividendes; J.versAchats(S); while (S.phase === 'achats') { while (!J.encherefinie(S) && !J.auPlancher(S)) { J.battre(S); if (S.auc.prix < S.auc.ref) J.acheter(S, Math.ceil((J.besoin(S, S.auc.id) - S.stock[S.auc.id]) / S.auc.u)); } J.fermerEnchere(S); }
     J.produire(S, J.planAuto(S), 'norm'); J.finTapis(S, null); J.versVentes(S); J.ouvrirVentes(S); J.deleguer(S, -1); J.cloturer(S);
     if (J.climat(S).dernier === S.mois) krachs++; const g = J.portefeuille(S) - v0 + S.livre.dividendes; net += v0 ? (J.portefeuille(S) - avant + S.livre.bourse + S.livre.dividendes) / Math.max(v0, avant) : 0; avant = J.portefeuille(S); val.push(v0 ? g / v0 : 0); P += g; J.continuer(S); J.versJournal(S); if (S.dil) J.choisir(S, 'b'); J.moisSuivant(S);
   }
