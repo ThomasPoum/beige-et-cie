@@ -24,7 +24,7 @@ Pour la coop, les téléphones se parlent directement (WebRTC, mise en relation 
 - `PALIERS` (engine.js) : du garage à la gigafactory, `k` multiplie ce que fait chaque employé, la taille des commandes et celle des enchères. Les montants en euros suivent `echE`.
 - Labo (solo) : `AMELIS` (machines à niveaux), `RD_MODELES`, `PUCES`. Une puce trouvée donne une licence (`licence`) : royalties, forfait ou exclusivité. En coop, rien à chercher : les machines s'achètent directement, jusqu'au niveau 2.
 - Locaux (solo) : `PLATEAU` postes par tranche, à louer ou à rendre. La phase `plan` fixe la production avant les enchères, qui peuvent être sautées.
-- Bourse (solo) : `causes` liste ce qui fait bouger un cours (activité, actualité, annonces, cycle) ; `majCours` l'applique en fin de mois. `majClimat` gère l'euphorie, l'alerte, le krach et la reprise. Obligations : `marcheObl`, `emettre`, `echeances`. `noter` archive les statistiques dans `S.sta`.
+- Bourse (solo) : `causes` liste ce qui fait bouger un cours (activité, actualité, annonces, cycle) ; `majCours` l'applique en fin de mois. `RANGS` ouvre la Bourse par étapes. `majClimat` gère l'euphorie, l'alerte, le krach et la reprise. Obligations : `marcheObl`, `emettre`, `echeances`. `noter` archive les statistiques dans `S.sta`.
 - Agents (solo) : `derouler` joue les étapes confiées aux agents et s'arrête à la première qui revient au joueur ; `enchainer` joue plusieurs mois. IA : `TAILLES`, `RIVAUX_IA`, `partsIA`. Filiales : `reglerFiliale`, `elanFiliale`.
 - `NIVEAUX` : quatre niveaux de concurrents, valables en solo et en coop.
 - Enchères : tout se compte en caisses de `auc.u` lots, pour rester lisible à toutes les échelles.

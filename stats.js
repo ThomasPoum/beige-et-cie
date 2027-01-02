@@ -41,7 +41,7 @@
     return `<div class="tuiles">${tuile('caisse')}${tuile('valeur')}${tuile('resultat')}${tuile('marge')}${tuile('pcs')}${tuile('stock', true)}</div>
       <h3>Ce qui a rapporté en ${mois(der('mois'))}</h3>${barres([['Ordinateurs, pièces payées', ca - cout], ['Licences', der('licences')], ['Filiales', der('filiales')], ['Dividendes', der('dividendes')], ['Obligations', der('coupons')], ['Modèles d’IA', der('iaRev') || 0]])}
       <h3>Où part l’argent</h3>${barres([['Achats de pièces', der('achats')], ['Salaires', der('salaires')], ['Loyer', der('loyer')]])}
-      <div class="carte lig"><div class="note n${N.n}">${J.NOTES[N.n]}</div><div class="g"><h3>Votre note financière</h3><small>${N.L.map((x) => x[0].toLowerCase()).join(', ')}. Elle fixe le taux de vos obligations.</small></div></div>`;
+      ${J.rang(s) < 4 ? '' : `<div class="carte lig"><div class="note n${N.n}">${J.NOTES[N.n]}</div><div class="g"><h3>Votre note financière</h3><small>${N.L.map((x) => x[0].toLowerCase()).join(', ')}. Elle fixe le taux de vos obligations.</small></div></div>`}`;
   }
   const net = (v) => (Math.abs(v) >= 1e6 ? `${(v / 1e6).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace('-', '−')} M€` : e(v));
   function comptes() {

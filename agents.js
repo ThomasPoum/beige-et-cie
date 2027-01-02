@@ -33,8 +33,10 @@
   }
 
   // Le labo devient une feuille à trois rubriques
+  // Agents et IA n'apparaissent que quand ils deviennent utiles
+  X.voitAgents = () => { const s = S(); return s.mois >= 6 || s.usine > 0 || ['agUsine', 'agAchat', 'agVente'].some((k) => s.rd.su[k]); }; const voitIA = () => { const s = S(); return !!s.rd.su.m_ia || !!s.rd.su.labIA || s.mois >= 20; };
   const base = F.labo;
-  F.labo = () => ['Le labo', `<div class="seg" role="group" aria-label="Rubrique">${[['recherche', 'Recherche'], ['agents', 'Agents'], ['ia', 'IA']].map(([k, t]) => `<button data-a="labRub" data-v="${k}" aria-pressed="${rub === k}">${t}</button>`).join('')}</div>${rub === 'recherche' ? base()[1] : rub === 'agents' ? agents() : ia()}`];
+  F.labo = () => { if ((rub === 'agents' && !X.voitAgents()) || (rub === 'ia' && !voitIA())) rub = 'recherche'; if (!X.voitAgents() && !voitIA()) return ['Le labo', base()[1]]; return ['Le labo', `<div class="seg" role="group" aria-label="Rubrique">${[['recherche', 'Recherche'], ...(X.voitAgents() ? [['agents', 'Agents']] : []), ...(voitIA() ? [['ia', 'IA']] : [])].map(([k, t]) => `<button data-a="labRub" data-v="${k}" aria-pressed="${rub === k}">${t}</button>`).join('')}</div>${rub === 'recherche' ? base()[1] : rub === 'agents' ? agents() : ia()}`]; };
   const redraw = (h) => { X.dessinerFeuille(); if (h) $('feuille').querySelector('.fc').scrollTop = 0; }, garderNom = () => { if ($('iaNom')) S().ia.nom = $('iaNom').value; };
 
   // --- Filiales : la fiche dans la Bourse
